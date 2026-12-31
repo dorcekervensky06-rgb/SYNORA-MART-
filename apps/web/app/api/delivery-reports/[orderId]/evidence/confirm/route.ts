@@ -36,6 +36,7 @@ export async function POST(request:Request,context:{params:Promise<{orderId:stri
    WHERE o.id=${orderId} AND p.auth_user_id=${data.user.id}
      AND s.status='approved'::public.store_status
      AND o.status='shipped'::public.order_status
+     AND ${amount} <= o.total_gdes
      AND NOT EXISTS(SELECT 1 FROM public.delivery_reports dr WHERE dr.order_id=o.id)
    LIMIT 1
   ), inserted AS (
