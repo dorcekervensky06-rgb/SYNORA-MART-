@@ -21,7 +21,11 @@ Les migrations `0001_initial_schema.sql`, `0002_marketplace_operations.sql` et `
 ## Achat, livraison et paiements
 - `carts`, `cart_items`, `orders`, `order_items`, `delivery_addresses`, `delivery_zones`
 - `payments`, `payment_proofs`, `delivery_reports`, `return_requests`, `complaints`
-- Le paiement à la livraison et les preuves MonCash/NatCash sont pris en charge au niveau du modèle. La validation effective reste un workflow serveur à construire.
+- Le checkout Web crée une commande par boutique, enregistre une adresse, réserve le stock, crée le paiement en attente et inscrit la commission calculée sur le sous-total. Il exige un taux de commission et une zone de livraison configurés par l'administrateur.\n- Le paiement à la livraison, MonCash et NatCash sont les méthodes proposées. Le dépôt et la vérification des preuves MonCash/NatCash, la confirmation de paiement et le suivi restent à construire.
+
+## Paramètres commerciaux
+- `platform_settings` conserve les paramètres sensibles du commerce, dont le taux de commission global; il reste nul jusqu'à la décision explicite de l'administrateur.
+- `delivery_zones` contient les zones actives et leurs frais de livraison. Aucune zone ni aucun tarif n'est présélectionné.
 
 ## Finances vendeurs et promotions
 - `commission_ledger`, `seller_settlements`, `promo_codes`, `promo_redemptions`, `promotion_campaigns`
