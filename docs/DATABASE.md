@@ -33,5 +33,5 @@ Les migrations `0001_initial_schema.sql`, `0002_marketplace_operations.sql` et `
 - RLS est activé sur les tables applicatives, sans politiques permissives. Les requêtes publiques directes sont donc bloquées par défaut.
 - Les routes serveur utilisent une connexion privée; elles doivent vérifier les permissions de chaque utilisateur avant toute opération.
 - Les tests d'isolation client/vendeur/admin restent obligatoires avant toute publication.
-- L'acceptation d'invitation exige une session authentifiée et un e-mail vérifié. La vérification d'e-mail est actuellement désactivée dans Neon Auth; il faut la configurer avant d'utiliser le parcours réel.
+- L'acceptation d'invitation exige une session authentifiée, la correspondance exacte entre l'e-mail du compte et celui invité, ainsi que la possession du jeton secret à usage unique.
 - L'envoi automatique d'e-mail n'est pas configuré : l'administrateur transmet manuellement le lien privé généré.
