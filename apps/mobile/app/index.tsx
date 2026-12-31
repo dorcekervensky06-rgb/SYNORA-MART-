@@ -8,7 +8,7 @@ export default function HomeScreen() {
     <Text style={styles.title}>Le commerce haïtien, réuni au même endroit.</Text>
     <Text style={styles.description}>Découvrez des boutiques, comparez les produits et échangez directement avec les vendeurs.</Text>
     <Link href="/boutique" asChild><Pressable style={styles.primary}><Text style={styles.primaryText}>Découvrir la boutique</Text></Pressable></Link>
-    <View style={styles.links}><Link href="/connexion" style={styles.link}>Se connecter</Link><Link href="/inscription" style={styles.link}>Créer un compte</Link><Link href="/compte" style={styles.link}>Mon compte</Link></View>
+    <View style={styles.links}><Link href="/connexion" style={styles.link}>Se connecter</Link><Link href="/inscription" style={styles.link}>Créer un compte</Link><Link href="/compte" style={styles.link}>Mon compte</Link><Link href="/panier" style={styles.link}>Mon panier</Link></View>
     <View style={styles.notice}><Text style={styles.noticeText}>Les commandes et paiements seront activés après les tests de sécurité et de livraison.</Text></View>
   </View></SafeAreaView>;
 }
