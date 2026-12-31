@@ -10,7 +10,6 @@ export async function acceptSellerInvitation(formData: FormData) {
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) redirect("/vendeur/accepter?error=invalid");
   const { data } = await auth.getSession();
   if (!data?.user) redirect("/auth/sign-in");
-  if (data.user.emailVerified !== true) redirect("/vendeur/accepter?error=verify");
   if (!process.env.DATABASE_URL) redirect("/vendeur/accepter?error=service");
 
   const sql = neon(process.env.DATABASE_URL);
