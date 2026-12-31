@@ -51,6 +51,7 @@ export default async function AccountPage() {
           <p><Link href="/admin/seller-invitations">Inviter un commerçant</Link></p>
           <p><Link href="/admin/seller-applications">Valider les boutiques</Link></p>
           <p><Link href="/admin/produits">Modérer les produits</Link></p>
+          <p><Link href="/admin/parametres">Paramètres commerciaux</Link></p>
         </div> : null}
         <form action={signOut}><button className="secondary-button">Se déconnecter</button></form>
       </section>
