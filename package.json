@@ -1,0 +1,14 @@
+{
+  "name": "synora-mart",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/web", "apps/mobile"],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @synora/mart-web",
+    "build:web": "npm run build --workspace @synora/mart-web",
+    "typecheck:web": "npm run typecheck --workspace @synora/mart-web",
+    "start:mobile": "npm run start --workspace @synora/mart-mobile",
+    "typecheck:mobile": "npm run typecheck --workspace @synora/mart-mobile"
+  },
+  "engines": { "node": ">=20.0.0" }
+}
