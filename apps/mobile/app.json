@@ -1,0 +1,8 @@
+{
+  "expo":{
+    "name":"SYNORA Mart","slug":"synora-mart","scheme":"synoramart","version":"0.1.0",
+    "orientation":"portrait","userInterfaceStyle":"light","newArchEnabled":true,
+    "plugins":["expo-router"],"experiments":{"typedRoutes":true},
+    "android":{"package":"com.synoratech.mart","versionCode":1}
+  }
+}
