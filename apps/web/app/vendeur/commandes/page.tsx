@@ -24,10 +24,12 @@ export default async function SellerOrdersPage({searchParams}:Props){
  const orders=await sql`
   SELECT o.id,o.order_number,o.status,o.subtotal_gdes,o.delivery_fee_gdes,o.total_gdes,o.created_at,
          p.full_name AS customer_name,p.phone AS customer_phone,
-         pay.method,pay.status AS payment_status, dr.id AS delivery_report_id,\n         dr.validation_status AS report_status, dr.customer_confirmed_at, dr.amount_paid_gdes
+         pay.method,pay.status AS payment_status, dr.id AS delivery_report_id,
+         dr.validation_status AS report_status, dr.customer_confirmed_at, dr.amount_paid_gdes
   FROM public.orders o
   JOIN public.profiles p ON p.id=o.buyer_profile_id
-  LEFT JOIN public.payments pay ON pay.order_id=o.id\n  LEFT JOIN public.delivery_reports dr ON dr.order_id=o.id
+  LEFT JOIN public.payments pay ON pay.order_id=o.id
+  LEFT JOIN public.delivery_reports dr ON dr.order_id=o.id
   WHERE o.store_id=${storeId}
   ORDER BY o.created_at DESC LIMIT 100
  `;
