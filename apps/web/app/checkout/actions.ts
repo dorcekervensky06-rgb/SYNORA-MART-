@@ -113,6 +113,6 @@ export async function placeOrder(formData: FormData) {
     SELECT id, order_number FROM created_orders
   `;
   if (!rows.length) redirect("/checkout?error=unavailable");
-  const orderNumbers = rows.map((row) => String(row.order_number)).join(",");
-  redirect(`/commandes/confirmation?orders=${encodeURIComponent(orderNumbers)}`);
+  const orderIds = rows.map((row) => String(row.id)).join(",");
+  redirect(`/commandes/confirmation?orders=${encodeURIComponent(orderIds)}`);
 }
