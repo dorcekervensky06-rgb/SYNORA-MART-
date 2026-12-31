@@ -46,7 +46,8 @@ export default async function AccountPage() {
           <div><dt>Adresse e-mail</dt><dd>{data.user.email}</dd></div>
         </dl>
         {isSeller ? <p><Link href="/vendeur/produits">Gérer mes produits</Link></p>
-        <p><Link href="/vendeur/commandes">Gérer mes commandes</Link></p> : <p className="muted">Vous êtes actuellement en mode client. Les fonctionnalités vendeur seront accessibles après validation de votre boutique.</p>}
+        <p><Link href="/vendeur/commandes">Gérer mes commandes</Link></p> : <p className="muted">Vous êtes actuellement en mode client. Les fonctionnalités vendeur seront accessibles après validation de votre boutique.</p>
+        <p><Link href="/commandes">Suivre mes commandes</Link></p>}
         {isAdministrator ? <div className="account-details">
           <h2>Administration</h2>
           <p><Link href="/admin/seller-invitations">Inviter un commerçant</Link></p>
