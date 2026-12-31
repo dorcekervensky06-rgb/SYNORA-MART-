@@ -61,3 +61,53 @@ export async function reviewOrderPayment(formData: FormData) {
   `;
   redirect("/vendeur/commandes?paymentReviewed=1");
 }
+
+export async function submitDeliveryReport(formData: FormData) {
+  const { sql, profileId, storeId } = await sellerContext();
+  const orderId = String(formData.get("orderId") ?? "");
+  const amountRaw = String(formData.get("amountPaid") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  const amount = Number(amountRaw);
+  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !/^\d+(\.\d{1,2})?$/.test(amountRaw) ||
+      !Number.isFinite(amount) || amount < 0 || amount > 999999999 || notes.length > 1000) {
+    redirect("/vendeur/commandes?error=delivery");
+  }
+  const rows = await sql`
+    INSERT INTO public.delivery_reports (order_id, submitted_by, delivered_at, amount_paid_gdes, notes)
+    SELECT o.id, ${profileId}, now(), ${amount.toFixed(2)}, ${notes || null}
+    FROM public.orders o
+    WHERE o.id = ${orderId} AND o.store_id = ${storeId}
+      AND o.status = 'shipped'::public.order_status
+      AND NOT EXISTS (SELECT 1 FROM public.delivery_reports dr WHERE dr.order_id = o.id)
+    RETURNING id
+  `;
+  if (!rows[0]) redirect("/vendeur/commandes?error=delivery");
+  await sql`
+    INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id, metadata)
+    VALUES (${profileId}, 'delivery_report_submitted', 'order', ${orderId},
+      jsonb_build_object('amount_paid_gdes', ${amount.toFixed(2)}))
+  `;
+  redirect("/vendeur/commandes?deliveryReport=1");
+}
+
+export async function confirmCashOnDelivery(formData: FormData) {
+  const { sql, profileId, storeId } = await sellerContext();
+  const orderId = String(formData.get("orderId") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) redirect("/vendeur/commandes?error=invalid");
+  const rows = await sql`
+    UPDATE public.payments pay
+    SET status = 'confirmed'::public.payment_status, confirmed_by = ${profileId}, confirmed_at = now()
+    FROM public.orders o
+    JOIN public.delivery_reports dr ON dr.order_id = o.id
+    WHERE pay.order_id = o.id AND o.id = ${orderId} AND o.store_id = ${storeId}
+      AND pay.method = 'cash_on_delivery'::public.payment_method
+      AND pay.status = 'pending'::public.payment_status
+      AND dr.customer_confirmed_at IS NOT NULL
+    RETURNING pay.id
+  `;
+  if (rows[0]) await sql`
+    INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id)
+    VALUES (${profileId}, 'cash_on_delivery_confirmed', 'order', ${orderId})
+  `;
+  redirect("/vendeur/commandes?paymentReviewed=1");
+}
