@@ -18,7 +18,6 @@ export default async function AccountPage() {
         <p className="muted">Votre compte est actif.</p>
         <dl className="account-details">
           <div><dt>Adresse e-mail</dt><dd>{data.user.email}</dd></div>
-          <div><dt>Identifiant</dt><dd>{data.user.id}</dd></div>
         </dl>
         <p className="muted">Vous êtes actuellement en mode client. Les fonctionnalités vendeur seront accessibles après validation de votre boutique.</p>
         <form action={signOut}><button className="secondary-button">Se déconnecter</button></form>
