@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
 import { reviewDeliveryReport } from "./actions";
+import DeliveryEvidenceViewer from "./evidence-viewer";
 
 export const dynamic="force-dynamic";
 type Props={searchParams:Promise<{error?:string;reviewed?:string}>};
@@ -35,6 +36,7 @@ export default async function AdminDeliveryReportsPage({searchParams}:Props){
    <p><strong>Montant déclaré :</strong> {Number(report.amount_paid_gdes).toLocaleString("fr-FR")} GDS · <strong>Commande :</strong> {String(report.status)}</p>
    <p><strong>Date :</strong> {new Date(String(report.delivered_at)).toLocaleString("fr-FR")} · <strong>Réception client :</strong> confirmée</p>
    {report.notes?<p>{String(report.notes)}</p>:null}
+   <DeliveryEvidenceViewer reportId={String(report.id)}/>
    <div className="admin-actions">
     <form action={reviewDeliveryReport}><input type="hidden" name="reportId" value={String(report.id)}/><input type="hidden" name="decision" value="approved"/><button className="primary-button">Valider le rapport</button></form>
     <form action={reviewDeliveryReport}><input type="hidden" name="reportId" value={String(report.id)}/><input type="hidden" name="decision" value="rejected"/><button className="secondary-button">Rejeter le rapport</button></form>
