@@ -29,7 +29,7 @@ Ne jamais committer `.env.local`, exposer la chaîne Neon ou préfixer les secre
 L'adresse administrateur ne doit pas être codée dans GitHub. La variable `SYNORA_MART_ADMIN_EMAIL` sera renseignée dans l'environnement serveur privé une fois l'adresse confirmée. Comme la vérification d'e-mail n'est pas encore activée, l'attribution automatique restera bloquée jusqu'à ce que la vérification soit effectivement activée et testée.
 
 ## Limites actuelles
-- Les formulaires Web d'inscription et connexion sont ajoutés; ils n'ont pas encore été exécutés dans un navigateur.
-- Le flux mobile natif n'est pas encore branché à Neon Auth.
+- Les formulaires Web et mobiles d'inscription et connexion sont ajoutés; les tests réels navigateur/appareil restent à faire.
+- Les écrans mobiles natifs d'inscription, connexion et compte ainsi que les routes API dédiées sont ajoutés. Le stockage du cookie de session utilise Expo SecureStore; ce flux doit encore être vérifié sur un vrai appareil Android et avec l'origine de prévisualisation autorisée.
 - La vérification d'e-mail, récupération de mot de passe et tests de sessions multi-appareils restent à valider.
 - L'origine de production sera ajoutée aux domaines de confiance après autorisation du déploiement.
