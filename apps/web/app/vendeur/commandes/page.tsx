@@ -2,8 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
-import { confirmCashOnDelivery, reviewOrderPayment, submitDeliveryReport, updateSellerOrderStatus } from "./actions";
+import { confirmCashOnDelivery, reviewOrderPayment, updateSellerOrderStatus } from "./actions";
 import PaymentProofViewer from "./payment-proof-viewer";
+import DeliveryReportUploader from "./delivery-report-uploader";
 
 export const dynamic="force-dynamic";
 type Props={searchParams:Promise<{error?:string;updated?:string;paymentReviewed?:string}>};
@@ -54,13 +55,7 @@ export default async function SellerOrdersPage({searchParams}:Props){
    {order.status==="pending"?<form action={updateSellerOrderStatus}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="status" value="accepted"/><button className="primary-button">Accepter la commande</button></form>:null}
    {order.status==="accepted"?<form action={updateSellerOrderStatus}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="status" value="preparing"/><button className="primary-button">Démarrer la préparation</button></form>:null}
    {order.status==="preparing"?<form action={updateSellerOrderStatus}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="status" value="shipped"/><button className="primary-button">Confirmer l'expédition</button></form>:null}
-   {order.status==="shipped"&&!order.delivery_report_id?<form action={submitDeliveryReport} className="auth-form">
-    <h3>Rapport de livraison obligatoire</h3>
-    <input type="hidden" name="orderId" value={String(order.id)}/>
-    <label>Montant encaissé (GDS)<input name="amountPaid" type="number" min="0" step="0.01" defaultValue={String(order.total_gdes)} required/></label>
-    <label>Notes de livraison<textarea name="notes" rows={2} maxLength={1000}/></label>
-    <button className="primary-button">Soumettre le rapport de livraison</button>
-   </form>:null}
+   {order.status==="shipped"&&!order.delivery_report_id?<DeliveryReportUploader orderId={String(order.id)} total={Number(order.total_gdes)}/>:null}
    {order.delivery_report_id?<p className="muted">Rapport de livraison : {String(order.report_status)} · Montant déclaré : {Number(order.amount_paid_gdes).toLocaleString("fr-FR")} GDS · Confirmation client : {order.customer_confirmed_at?"reçue":"en attente"}</p>:null}
    {order.method==="cash_on_delivery"&&order.payment_status==="pending"&&order.customer_confirmed_at?<form action={confirmCashOnDelivery}><input type="hidden" name="orderId" value={String(order.id)}/><button className="primary-button">Confirmer le paiement à la livraison</button></form>:null}
    {order.payment_status==="proof_submitted"?<div className="payment-review"><PaymentProofViewer orderId={String(order.id)}/><div className="admin-actions">
