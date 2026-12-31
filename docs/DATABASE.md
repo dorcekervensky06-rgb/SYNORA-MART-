@@ -12,6 +12,9 @@ Les migrations `0001_initial_schema.sql`, `0002_marketplace_operations.sql` et `
 
 ## Catalogue et grossiste
 - `products`, `product_images`, `product_variants`, `wholesale_tiers`
+- Le catalogue vendeur permet l'enregistrement en brouillon, les catégories, le SKU, couleur, taille et stock de la première variante.
+- Les images sont stockées dans le bucket Neon Object Storage `product-images` (public_read); la base conserve uniquement la clé objet. Les URL de téléversement sont temporaires et générées côté serveur après contrôle de propriété de la boutique. Formats autorisés : JPEG, PNG et WebP; taille maximale : 5 Mo; maximum trois images par produit.
+- Les catégories françaises initiales sont définies dans `database/seeds/001_marketplace_categories.sql`.
 - `product_questions`, `wholesale_quote_requests`
 - Les prix sont enregistrés en gourdes haïtiennes (GDS) et les quantités sont contrôlées par contraintes SQL.
 
