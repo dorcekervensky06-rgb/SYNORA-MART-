@@ -30,8 +30,12 @@
 - [x] Formulaire Web de commande avec adresse, zone de livraison, paiement à la livraison, MonCash ou NatCash.
 - [x] Création atomique d'une commande par boutique, réservation de stock et écriture du grand livre des commissions.
 - [x] Paramètres administrateur pour le taux de commission et les tarifs des zones de livraison (aucune valeur inventée).
-- [ ] Preuve de paiement MonCash/NatCash, confirmation de paiement et historique de commandes.
-- [ ] Finaliser les statuts de livraison, suivi et rapports après livraison.
+- [x] Téléversement privé des preuves MonCash/NatCash, examen vendeur et confirmation/rejet du paiement.
+- [x] Historique des commandes client et confirmation de réception.
+- [x] Espace vendeur pour accepter, préparer et expédier les commandes.
+- [x] Rapport obligatoire après livraison avec montant encaissé, notes, date et preuve privée (photo/PDF).
+- [x] Validation administrative du rapport après confirmation de réception par le client.
+- [ ] Notifications automatiques, suivi détaillé et gestion des retours/réclamations.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
 - [ ] Grand livre des commissions et rapprochement des paiements vendeurs.
 - [ ] Messagerie privée, notifications et évaluations après achat.
