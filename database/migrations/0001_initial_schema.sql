@@ -122,11 +122,26 @@ CREATE INDEX orders_store_created_idx ON public.orders(store_id,created_at DESC)
 CREATE INDEX messages_conversation_created_idx ON public.messages(conversation_id,created_at);
 CREATE INDEX notifications_profile_created_idx ON public.notifications(profile_id,created_at DESC);
 CREATE INDEX commission_store_status_idx ON public.commission_ledger(store_id,status);
--- Default deny for direct clients until Auth claims and restrictive RLS policies are implemented.
-DO $$
-DECLARE t text;
-BEGIN
- FOREACH t IN ARRAY ARRAY['profiles','user_roles','stores','categories','products','product_images','product_variants','wholesale_tiers','delivery_addresses','orders','order_items','payments','payment_proofs','commission_ledger','delivery_reports','reviews','conversations','conversation_members','messages','notifications','audit_logs']
- LOOP EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t); END LOOP;
-END $$;
+-- Default deny for direct clients until explicit authorization policies are installed.
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.stores ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_variants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.wholesale_tiers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.delivery_addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payment_proofs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.commission_ledger ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.delivery_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.conversation_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 COMMIT;
