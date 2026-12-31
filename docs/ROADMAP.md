@@ -6,19 +6,22 @@
 - [x] Ajouter le squelette Next.js Web/API et Expo Android.
 - [x] Versionner les migrations PostgreSQL.
 - [x] Tester les migrations sur une branche Neon temporaire.
-- [x] Appliquer les deux migrations à la branche Neon principale.
+- [x] Appliquer les migrations 0001, 0002 et 0003 à la branche Neon principale.
 - [x] Activer Neon Managed Better Auth sur la branche principale.
 - [x] Ajouter les pages Web d'inscription, de connexion et d'espace personnel.
-- [x] Activer RLS en mode refus par défaut sur les 37 tables applicatives.
+- [x] Activer RLS en mode refus par défaut sur les tables applicatives.
 - [ ] Configurer les secrets locaux et tester les flux dans un navigateur.
-- [ ] Définir la politique de vérification des e-mails et la récupération de mot de passe.
+- [ ] Définir et activer la politique de vérification des e-mails et la récupération de mot de passe.
 - [ ] Finaliser les règles RLS contextuelles et les tests d'autorisation.
 - [ ] Brancher l'authentification native Android.
 
 ## Phase 2 — Parcours essentiels
-- [x] Interface privée de validation des boutiques invitées et attribution du rôle vendeur après approbation.
-- [ ] Système d'invitation des vendeurs sélectionnés par l'administrateur.
-- [ ] Parcours d'invitation des vendeurs sélectionnés et notifications.
+- [x] Système d'invitation privée des vendeurs sélectionnés par l'administrateur.
+- [x] Génération de liens d'invitation à usage unique, hachage des jetons et expiration après 7 jours.
+- [x] Acceptation d'invitation liée à l'e-mail du compte et création d'une boutique en attente.
+- [x] Révocation des invitations et journalisation des actions administratives.
+- [x] Interface privée de validation des boutiques et attribution du rôle vendeur après approbation.
+- [ ] Configurer l'envoi automatique des invitations et notifications.
 - [ ] Boutiques, catalogue, variantes, images et stocks.
 - [ ] Panier, commande, livraison et suivi.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
@@ -28,13 +31,13 @@
 ## Phase 3 — Outils vendeurs et administration
 - [ ] Tableau de bord vendeur, factures et exports.
 - [ ] Rapports de livraison, réclamations et retours.
-- [x] Première page d'administration privée pour l'approbation des vendeurs, avec journal d'audit.
+- [x] Première page d'administration privée pour invitations et approbation des vendeurs, avec journal d'audit.
 - [ ] Étendre le panneau d'administration aux commandes, paiements, commissions et modération.
 - [ ] Grossiste, coupons, promotions et SYNORA Boost.
 
 ## Phase 4 — Validation et publication
 - [x] Ajouter un workflow CI GitHub (vérification TypeScript et build Web).
-- [ ] Vérifier la dernière exécution CI après les ajouts récents; les exécutions précédentes ont validé type-check Web, type-check Mobile et build Web.
+- [ ] Vérifier la dernière exécution CI après les ajouts du système d'invitation.
 - [ ] Déploiement de prévisualisation Vercel après autorisation.
 - [ ] Tests Android et génération EAS.
 - [ ] Publication Production et configuration DNS uniquement après accord explicite.
