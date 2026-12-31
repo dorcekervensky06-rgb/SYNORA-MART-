@@ -83,6 +83,7 @@ export default async function SellerProductsPage({ searchParams }: Props) {
               <h3>{String(item.title)}</h3>
               <p><strong>Prix :</strong> {Number(item.price_gdes).toLocaleString("fr-FR")} GDS</p>
               <p><strong>Stock :</strong> {String(item.stock)} • <strong>Statut :</strong> {String(item.status)}</p>
+              <p><Link href={`/vendeur/produits/${String(item.id)}`}>Modifier le produit et ses variantes</Link></p>
               <ProductImageManager productId={String(item.id)} initialImages={initialImages} />
               {item.status === "draft" ? <form action={publishSellerProduct}>
                 <input type="hidden" name="productId" value={String(item.id)} />
