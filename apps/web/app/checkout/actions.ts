@@ -55,6 +55,8 @@ export async function placeOrder(formData: FormData) {
       WHERE pv.id = d.variant_id
         AND (SELECT cart_count FROM cart_validation) > 0
         AND (SELECT cart_count FROM cart_validation) = (SELECT valid_count FROM cart_validation)
+        AND EXISTS (SELECT 1 FROM selected_zone)
+        AND EXISTS (SELECT 1 FROM commission)
         AND NOT EXISTS (
           SELECT 1 FROM stock_demand d2
           JOIN public.product_variants pv2 ON pv2.id = d2.variant_id
