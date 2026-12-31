@@ -23,4 +23,7 @@ jobs:
       - name: Type-check mobile
         run: npm run typecheck:mobile
       - name: Build web
+        env:
+          NEON_AUTH_BASE_URL: https://example.neonauth.invalid/synora_mart/auth
+          NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-not-for-real-use
         run: npm run build:web
