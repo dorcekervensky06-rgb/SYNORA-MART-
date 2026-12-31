@@ -27,7 +27,11 @@
 - [x] Publication d’un produit en brouillon après ajout d’au moins une photo.
 - [ ] Édition complète, gestion de plusieurs variantes par produit et modération des images.
 - [x] Catalogue public Web/Android, recherche de produits, fiche détaillée et panier avec contrôle de stock.
-- [ ] Finaliser la commande, les adresses, les paiements, la livraison et le suivi.
+- [x] Formulaire Web de commande avec adresse, zone de livraison, paiement à la livraison, MonCash ou NatCash.
+- [x] Création atomique d'une commande par boutique, réservation de stock et écriture du grand livre des commissions.
+- [x] Paramètres administrateur pour le taux de commission et les tarifs des zones de livraison (aucune valeur inventée).
+- [ ] Preuve de paiement MonCash/NatCash, confirmation de paiement et historique de commandes.
+- [ ] Finaliser les statuts de livraison, suivi et rapports après livraison.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
 - [ ] Grand livre des commissions et rapprochement des paiements vendeurs.
 - [ ] Messagerie privée, notifications et évaluations après achat.
