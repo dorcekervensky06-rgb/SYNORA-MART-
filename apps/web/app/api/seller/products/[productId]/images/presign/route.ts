@@ -75,6 +75,6 @@ export async function POST(request: Request, context: { params: Promise<{ produc
     uploadUrl,
     key,
     publicUrl: `${endpoint.replace(/\/$/, "")}/${BUCKET}/${key}`,
-    requiredHeaders: { "Content-Type": contentType },
+    requiredHeaders: { "Content-Type": contentType, "Cache-Control": "public, max-age=31536000, immutable" },
   });
 }
