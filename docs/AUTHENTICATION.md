@@ -15,14 +15,18 @@ Définir dans `.env.local` (non versionné):
 - `DATABASE_URL`: chaîne de connexion PostgreSQL privée de Neon.
 - `NEON_AUTH_BASE_URL`: URL Auth ci-dessus.
 - `NEON_AUTH_COOKIE_SECRET`: secret aléatoire unique d'au moins 32 caractères.
+- `SYNORA_MART_ADMIN_EMAIL`: adresse de l'administrateur fondateur; variable privée, jamais exposée au client.
 
 Ne jamais committer `.env.local`, exposer la chaîne Neon ou préfixer les secrets par `EXPO_PUBLIC_`.
 
-## Flux d'inscription
+## Flux de rôles
 1. Neon Auth crée le compte et la session.
-2. Une action serveur crée le profil applicatif et lui attribue uniquement le rôle `client`.
-3. Les droits vendeur sont accordés après validation de la boutique.
-4. Le rôle administrateur ne peut être accordé que manuellement par le fondateur via un mécanisme serveur audité.
+2. Une action serveur crée le profil applicatif et lui attribue le rôle `client`.
+3. Le rôle `administrator` est accordé uniquement si l'adresse correspond exactement à `SYNORA_MART_ADMIN_EMAIL` et que Neon Auth confirme `emailVerified = true`.
+4. L'attribution initiale de l'administrateur est inscrite dans `audit_logs`.
+5. Les droits vendeur sont accordés après validation de la boutique; aucun formulaire public ne peut attribuer le rôle administrateur.
+
+L'adresse administrateur ne doit pas être codée dans GitHub. La variable `SYNORA_MART_ADMIN_EMAIL` sera renseignée dans l'environnement serveur privé une fois l'adresse confirmée. Comme la vérification d'e-mail n'est pas encore activée, l'attribution automatique restera bloquée jusqu'à ce que la vérification soit effectivement activée et testée.
 
 ## Limites actuelles
 - Les formulaires Web d'inscription et connexion sont ajoutés; ils n'ont pas encore été exécutés dans un navigateur.
