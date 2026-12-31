@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
-import { reviewOrderPayment, updateSellerOrderStatus } from "./actions";
+import { confirmCashOnDelivery, reviewOrderPayment, submitDeliveryReport, updateSellerOrderStatus } from "./actions";
 import PaymentProofViewer from "./payment-proof-viewer";
 
 export const dynamic="force-dynamic";
@@ -24,10 +24,10 @@ export default async function SellerOrdersPage({searchParams}:Props){
  const orders=await sql`
   SELECT o.id,o.order_number,o.status,o.subtotal_gdes,o.delivery_fee_gdes,o.total_gdes,o.created_at,
          p.full_name AS customer_name,p.phone AS customer_phone,
-         pay.method,pay.status AS payment_status
+         pay.method,pay.status AS payment_status, dr.id AS delivery_report_id,\n         dr.validation_status AS report_status, dr.customer_confirmed_at, dr.amount_paid_gdes
   FROM public.orders o
   JOIN public.profiles p ON p.id=o.buyer_profile_id
-  LEFT JOIN public.payments pay ON pay.order_id=o.id
+  LEFT JOIN public.payments pay ON pay.order_id=o.id\n  LEFT JOIN public.delivery_reports dr ON dr.order_id=o.id
   WHERE o.store_id=${storeId}
   ORDER BY o.created_at DESC LIMIT 100
  `;
@@ -52,6 +52,15 @@ export default async function SellerOrdersPage({searchParams}:Props){
    {order.status==="pending"?<form action={updateSellerOrderStatus}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="status" value="accepted"/><button className="primary-button">Accepter la commande</button></form>:null}
    {order.status==="accepted"?<form action={updateSellerOrderStatus}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="status" value="preparing"/><button className="primary-button">Démarrer la préparation</button></form>:null}
    {order.status==="preparing"?<form action={updateSellerOrderStatus}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="status" value="shipped"/><button className="primary-button">Confirmer l'expédition</button></form>:null}
+   {order.status==="shipped"&&!order.delivery_report_id?<form action={submitDeliveryReport} className="auth-form">
+    <h3>Rapport de livraison obligatoire</h3>
+    <input type="hidden" name="orderId" value={String(order.id)}/>
+    <label>Montant encaissé (GDS)<input name="amountPaid" type="number" min="0" step="0.01" defaultValue={String(order.total_gdes)} required/></label>
+    <label>Notes de livraison<textarea name="notes" rows={2} maxLength={1000}/></label>
+    <button className="primary-button">Soumettre le rapport de livraison</button>
+   </form>:null}
+   {order.delivery_report_id?<p className="muted">Rapport de livraison : {String(order.report_status)} · Montant déclaré : {Number(order.amount_paid_gdes).toLocaleString("fr-FR")} GDS · Confirmation client : {order.customer_confirmed_at?"reçue":"en attente"}</p>:null}
+   {order.method==="cash_on_delivery"&&order.payment_status==="pending"&&order.customer_confirmed_at?<form action={confirmCashOnDelivery}><input type="hidden" name="orderId" value={String(order.id)}/><button className="primary-button">Confirmer le paiement à la livraison</button></form>:null}
    {order.payment_status==="proof_submitted"?<div className="payment-review"><PaymentProofViewer orderId={String(order.id)}/><div className="admin-actions">
     <form action={reviewOrderPayment}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="decision" value="confirmed"/><button className="primary-button">Confirmer le paiement</button></form>
     <form action={reviewOrderPayment}><input type="hidden" name="orderId" value={String(order.id)}/><input type="hidden" name="decision" value="rejected"/><button className="secondary-button">Rejeter la preuve</button></form>
