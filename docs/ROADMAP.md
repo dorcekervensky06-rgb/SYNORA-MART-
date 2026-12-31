@@ -4,13 +4,16 @@
 - [x] Créer un dépôt GitHub dédié.
 - [x] Créer un projet Neon indépendant.
 - [x] Ajouter le squelette Next.js Web/API et Expo Android.
-- [x] Versionner la première migration PostgreSQL.
-- [x] Activer RLS en mode refus par défaut sur les tables initiales.
-- [ ] Corriger et compléter le modèle de données.
-- [ ] Tester les migrations sur une branche Neon temporaire.
-- [ ] Appliquer les migrations à la branche de développement après validation.
-- [ ] Configurer Neon Auth et vérifier inscription, connexion, déconnexion et sessions multi-appareils.
-- [ ] Implémenter les contrôles d'accès côté serveur et les tests d'autorisation.
+- [x] Versionner les migrations PostgreSQL.
+- [x] Tester les migrations sur une branche Neon temporaire.
+- [x] Appliquer les deux migrations à la branche Neon principale.
+- [x] Activer Neon Managed Better Auth sur la branche principale.
+- [x] Ajouter les pages Web d'inscription, de connexion et d'espace personnel.
+- [x] Activer RLS en mode refus par défaut sur les 37 tables applicatives.
+- [ ] Configurer les secrets locaux et tester les flux dans un navigateur.
+- [ ] Définir la politique de vérification des e-mails et la récupération de mot de passe.
+- [ ] Finaliser les règles RLS contextuelles et les tests d'autorisation.
+- [ ] Brancher l'authentification native Android.
 
 ## Phase 2 — Parcours essentiels
 - [ ] Comptes client/vendeur et approbation des vendeurs invités.
@@ -27,7 +30,8 @@
 - [ ] Grossiste, coupons, promotions et SYNORA Boost.
 
 ## Phase 4 — Validation et publication
-- [ ] Tests automatisés, sécurité, accessibilité et performance.
+- [x] Ajouter un workflow CI GitHub (vérification TypeScript et build Web).
+- [ ] Corriger tout échec de CI et valider les builds.
 - [ ] Déploiement de prévisualisation Vercel après autorisation.
 - [ ] Tests Android et génération EAS.
 - [ ] Publication Production et configuration DNS uniquement après accord explicite.
