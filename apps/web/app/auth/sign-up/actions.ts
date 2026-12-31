@@ -5,25 +5,52 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 type ActionState = { error: string } | null;
+type AuthUser = { id: string; name: string; email: string; emailVerified?: boolean };
 
-async function ensureClientProfile(user: { id: string; name: string; email: string }) {
+async function syncUserProfile(user: AuthUser, details?: { phone?: string; city?: string }) {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");
   const sql = neon(process.env.DATABASE_URL);
   const profiles = await sql`
-    INSERT INTO public.profiles (auth_user_id, full_name, email)
-    VALUES (${user.id}, ${user.name}, ${user.email})
+    INSERT INTO public.profiles (auth_user_id, full_name, email, phone, city)
+    VALUES (${user.id}, ${user.name}, ${user.email}, ${details?.phone || null}, ${details?.city || null})
     ON CONFLICT (auth_user_id) DO UPDATE
       SET full_name = EXCLUDED.full_name,
-          email = EXCLUDED.email
+          email = EXCLUDED.email,
+          phone = COALESCE(EXCLUDED.phone, public.profiles.phone),
+          city = COALESCE(EXCLUDED.city, public.profiles.city)
     RETURNING id
   `;
   const profileId = profiles[0]?.id;
   if (!profileId) throw new Error("PROFILE_SYNC_FAILED");
+
   await sql`
     INSERT INTO public.user_roles (profile_id, role)
     VALUES (${profileId}, 'client'::public.account_role)
     ON CONFLICT (profile_id, role) DO NOTHING
   `;
+
+  // The administrator allowlist is server-only. A matching, verified email is required.
+  const adminEmail = process.env.SYNORA_MART_ADMIN_EMAIL?.trim().toLowerCase();
+  if (adminEmail && user.email.toLowerCase() === adminEmail && user.emailVerified === true) {
+    const granted = await sql`
+      INSERT INTO public.user_roles (profile_id, role)
+      VALUES (${profileId}, 'administrator'::public.account_role)
+      ON CONFLICT (profile_id, role) DO NOTHING
+      RETURNING profile_id
+    `;
+    if (granted.length > 0) {
+      await sql`
+        INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id, metadata)
+        VALUES (
+          ${profileId},
+          'administrator_role_bootstrapped',
+          'profile',
+          ${profileId},
+          jsonb_build_object('source', 'server_email_allowlist')
+        )
+      `;
+    }
+  }
 }
 
 export async function signUpWithEmail(_state: ActionState, formData: FormData): Promise<ActionState> {
@@ -34,7 +61,7 @@ export async function signUpWithEmail(_state: ActionState, formData: FormData): 
   const city = String(formData.get("city") ?? "").trim();
 
   if (name.length < 2) return { error: "Saisissez votre nom complet." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Adresse e-mail invalide." };
+  if (!/^\\S+@\\S+\\.\\S+$/.test(email)) return { error: "Adresse e-mail invalide." };
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
   if (!process.env.DATABASE_URL) return { error: "Le service de création de profil n'est pas encore configuré." };
 
@@ -42,22 +69,12 @@ export async function signUpWithEmail(_state: ActionState, formData: FormData): 
   if (error || !data?.user?.id) return { error: error?.message ?? "Impossible de créer le compte." };
 
   try {
-    const sql = neon(process.env.DATABASE_URL);
-    await sql`
-      WITH new_profile AS (
-        INSERT INTO public.profiles (auth_user_id, full_name, email, phone, city)
-        VALUES (${data.user.id}, ${name}, ${email}, ${phone || null}, ${city || null})
-        ON CONFLICT (auth_user_id) DO UPDATE
-          SET full_name = EXCLUDED.full_name,
-              email = EXCLUDED.email,
-              phone = EXCLUDED.phone,
-              city = EXCLUDED.city
-        RETURNING id
-      )
-      INSERT INTO public.user_roles (profile_id, role)
-      SELECT id, 'client'::public.account_role FROM new_profile
-      ON CONFLICT (profile_id, role) DO NOTHING
-    `;
+    await syncUserProfile({
+      id: data.user.id,
+      name: data.user.name,
+      email: data.user.email,
+      emailVerified: data.user.emailVerified,
+    }, { phone, city });
   } catch {
     return { error: "Le compte a été créé, mais le profil n'a pas pu être initialisé. Connectez-vous pour relancer la synchronisation ou contactez le support." };
   }
@@ -72,7 +89,12 @@ export async function signInWithEmail(_state: ActionState, formData: FormData): 
   if (error || !data?.user?.id) return { error: "Adresse e-mail ou mot de passe incorrect." };
 
   try {
-    await ensureClientProfile({ id: data.user.id, name: data.user.name, email: data.user.email });
+    await syncUserProfile({
+      id: data.user.id,
+      name: data.user.name,
+      email: data.user.email,
+      emailVerified: data.user.emailVerified,
+    });
   } catch {
     return { error: "Connexion réussie, mais votre profil n'a pas pu être synchronisé. Réessayez plus tard." };
   }
