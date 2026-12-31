@@ -13,7 +13,7 @@
 - [ ] Configurer les secrets locaux et tester les flux dans un navigateur.
 - [ ] Définir et activer la politique de vérification des e-mails et la récupération de mot de passe.
 - [ ] Finaliser les règles RLS contextuelles et les tests d'autorisation.
-- [ ] Brancher l'authentification native Android.
+- [x] Ajouter les écrans natifs Android d'inscription, connexion et compte avec stockage de session sécurisé à tester sur appareil.
 
 ## Phase 2 — Parcours essentiels
 - [x] Système d'invitation privée des vendeurs sélectionnés par l'administrateur.
@@ -26,7 +26,8 @@
 - [x] Téléversement sécurisé de 1 à 3 photos produit (JPG/PNG/WebP, 5 Mo max.) avec Neon Object Storage.
 - [x] Publication d’un produit en brouillon après ajout d’au moins une photo.
 - [ ] Édition complète, gestion de plusieurs variantes par produit et modération des images.
-- [ ] Panier, commande, livraison et suivi.
+- [x] Catalogue public Web/Android, recherche de produits, fiche détaillée et panier avec contrôle de stock.
+- [ ] Finaliser la commande, les adresses, les paiements, la livraison et le suivi.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
 - [ ] Grand livre des commissions et rapprochement des paiements vendeurs.
 - [ ] Messagerie privée, notifications et évaluations après achat.
@@ -42,5 +43,6 @@
 - [x] Ajouter un workflow CI GitHub (vérification TypeScript et build Web).
 - [ ] Vérifier la dernière exécution CI après les ajouts du système d'invitation.
 - [ ] Déploiement de prévisualisation Vercel après autorisation.
-- [ ] Tests Android et génération EAS.
+- [x] Configurer le profil EAS interne pour générer un APK Android de test.
+- [ ] Tester l'authentification native, connecter l'URL API de prévisualisation et générer l'APK.
 - [ ] Publication Production et configuration DNS uniquement après accord explicite.
