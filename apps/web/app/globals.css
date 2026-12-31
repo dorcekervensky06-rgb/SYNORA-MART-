@@ -13,7 +13,12 @@ a { color:inherit; text-decoration:none; }
 .center a { color:var(--blue); font-weight:700; }
 .auth-form { display:grid; gap:16px; margin-top:24px; }
 .auth-form label { display:grid; gap:7px; font-size:14px; font-weight:700; }
-.auth-form input,.auth-form textarea,.account-details input { width:100%; border:1px solid var(--line); border-radius:10px; padding:12px 13px; font:inherit; color:var(--ink); outline-color:var(--sky); }\n.auth-form textarea { resize:vertical; }\n.admin-actions { display:flex; gap:10px; margin:16px 0; }\n.admin-actions form { flex:1; }\n.account-details h2,.account-details h3 { margin-top:18px; }\n.auth-card > h2 { margin-top:28px; font-size:20px; }
+.auth-form input,.auth-form textarea,.account-details input { width:100%; border:1px solid var(--line); border-radius:10px; padding:12px 13px; font:inherit; color:var(--ink); outline-color:var(--sky); }
+.auth-form textarea { resize:vertical; }
+.admin-actions { display:flex; gap:10px; margin:16px 0; }
+.admin-actions form { flex:1; }
+.account-details h2,.account-details h3 { margin-top:18px; }
+.auth-card > h2 { margin-top:28px; font-size:20px; }
 .primary-button,.secondary-button { width:100%; border:0; border-radius:10px; padding:13px 16px; font-weight:700; font-size:15px; cursor:pointer; }
 .primary-button { color:white; background:var(--blue); }
 .primary-button:disabled { opacity:.65; cursor:wait; }
