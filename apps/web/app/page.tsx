@@ -1,14 +1,28 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { auth } from "@/lib/auth/server";
+
+async function AccountLinks() {
+  const { data } = await auth.getSession();
+  if (data?.user) return <Link className="home-button" href="/account">Mon compte</Link>;
+  return <div className="home-actions"><Link className="home-button" href="/auth/sign-up">Créer un compte</Link><Link className="home-link" href="/auth/sign-in">Se connecter</Link></div>;
+}
+
 export default function HomePage() {
-  return <main>
-    <header style={{padding:"20px 6vw",borderBottom:"1px solid #d9e2ec",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-      <strong style={{color:"#0284c7",fontSize:22}}>SYNORA Mart</strong>
-      <span style={{color:"#627d98",fontSize:14}}>La marketplace haïtienne</span>
-    </header>
-    <section style={{padding:"12vh 8vw",background:"#f5fbff",minHeight:"80vh"}}>
-      <p style={{color:"#0284c7",fontWeight:700}}>ACHETER · VENDRE · GRANDIR</p>
-      <h1 style={{maxWidth:720,fontSize:"clamp(2.5rem,6vw,4.5rem)",lineHeight:1.05,margin:"16px 0"}}>Le commerce haïtien, réuni au même endroit.</h1>
-      <p style={{maxWidth:600,color:"#627d98",fontSize:18,lineHeight:1.7}}>Découvrez des boutiques, comparez les produits et échangez directement avec les vendeurs.</p>
-      <p style={{color:"#627d98",marginTop:36}}>SYNORA Mart est en cours de développement.</p>
-    </section>
-  </main>;
+  return (
+    <main>
+      <header className="home-header">
+        <Link className="home-brand" href="/">SYNORA Mart</Link>
+        <span>La marketplace haïtienne</span>
+        <Suspense fallback={<span>Chargement…</span>}><AccountLinks /></Suspense>
+      </header>
+      <section className="home-hero">
+        <p className="eyebrow">ACHETER · VENDRE · GRANDIR</p>
+        <h1>Le commerce haïtien, réuni au même endroit.</h1>
+        <p className="home-copy">Découvrez des boutiques, comparez les produits et échangez directement avec les vendeurs.</p>
+        <Suspense fallback={<span>Chargement…</span>}><AccountLinks /></Suspense>
+        <p className="home-note">SYNORA Mart est en cours de développement.</p>
+      </section>
+    </main>
+  );
 }
