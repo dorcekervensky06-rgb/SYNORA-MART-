@@ -19,7 +19,8 @@ const styles = StyleSheet.create({
   title:{color:"#102a43",fontSize:38,lineHeight:44,fontWeight:"800"},
   description:{color:"#627d98",fontSize:16,lineHeight:25,marginTop:18},
   primary:{marginTop:28,padding:15,backgroundColor:"#0284c7",borderRadius:12,alignItems:"center"},
-  primaryText:{color:"#fff",fontWeight:"800",fontSize:16},\n  links:{flexDirection:"row",flexWrap:"wrap",gap:18,marginTop:20},link:{color:"#0284c7",fontWeight:"700"},
+  primaryText:{color:"#fff",fontWeight:"800",fontSize:16},
+  links:{flexDirection:"row",flexWrap:"wrap",gap:18,marginTop:20},link:{color:"#0284c7",fontWeight:"700"},
   notice:{marginTop:24,padding:16,borderRadius:14,backgroundColor:"#e0f2fe"},
   noticeText:{color:"#075985",fontWeight:"600",lineHeight:22}
 });
