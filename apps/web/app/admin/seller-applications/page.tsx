@@ -38,6 +38,7 @@ export default async function SellerApplicationsPage() {
         <p className="eyebrow">ADMINISTRATION</p>
         <h1>Demandes de vendeurs</h1>
         <p className="muted">Examinez chaque boutique avant d'accorder les droits vendeur.</p>
+        <p><Link href="/admin/seller-invitations">Gérer les invitations de commerçants</Link></p>
         {applications.length === 0 ? <p className="muted">Aucune demande en attente.</p> : applications.map((item) => (
           <article className="account-details" key={String(item.id)}>
             <h2>{String(item.name)}</h2>
