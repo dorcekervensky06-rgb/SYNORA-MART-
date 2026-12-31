@@ -16,8 +16,8 @@
 - [ ] Brancher l'authentification native Android.
 
 ## Phase 2 — Parcours essentiels
-- [x] Formulaire de demande vendeur et création d'une boutique en attente.
-- [x] Interface privée d'examen des demandes et attribution du rôle vendeur après approbation.
+- [x] Interface privée de validation des boutiques invitées et attribution du rôle vendeur après approbation.
+- [ ] Système d'invitation des vendeurs sélectionnés par l'administrateur.
 - [ ] Parcours d'invitation des vendeurs sélectionnés et notifications.
 - [ ] Boutiques, catalogue, variantes, images et stocks.
 - [ ] Panier, commande, livraison et suivi.
