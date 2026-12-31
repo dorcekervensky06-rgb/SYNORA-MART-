@@ -1,0 +1,27 @@
+name: SYNORA Mart CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install workspaces
+        run: npm install
+      - name: Type-check web
+        run: npm run typecheck:web
+      - name: Type-check mobile
+        run: npm run typecheck:mobile
+      - name: Build web
+        run: npm run build:web
