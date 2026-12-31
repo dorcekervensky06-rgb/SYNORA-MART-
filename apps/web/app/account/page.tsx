@@ -20,6 +20,7 @@ export default async function AccountPage() {
           <div><dt>Adresse e-mail</dt><dd>{data.user.email}</dd></div>
         </dl>
         <p className="muted">Vous êtes actuellement en mode client. Les fonctionnalités vendeur seront accessibles après validation de votre boutique.</p>
+        <p><Link href="/seller/apply">Demander à devenir vendeur</Link></p>
         <form action={signOut}><button className="secondary-button">Se déconnecter</button></form>
       </section>
     </main>
