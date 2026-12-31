@@ -22,8 +22,10 @@
 - [x] Révocation des invitations et journalisation des actions administratives.
 - [x] Interface privée de validation des boutiques et attribution du rôle vendeur après approbation.
 - [ ] Configurer l'envoi automatique des invitations et notifications.
-- [x] Première gestion du catalogue vendeur : création en brouillon, prix GDS, stock initial et archivage.
-- [ ] Édition complète, catégories, variantes multiples et images produits.
+- [x] Première gestion du catalogue vendeur : création en brouillon, prix GDS, catégorie, SKU, couleur, taille, stock et archivage.
+- [x] Téléversement sécurisé de 1 à 3 photos produit (JPG/PNG/WebP, 5 Mo max.) avec Neon Object Storage.
+- [x] Publication d’un produit en brouillon après ajout d’au moins une photo.
+- [ ] Édition complète, gestion de plusieurs variantes par produit et modération des images.
 - [ ] Panier, commande, livraison et suivi.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
 - [ ] Grand livre des commissions et rapprochement des paiements vendeurs.
