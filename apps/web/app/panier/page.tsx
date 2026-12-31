@@ -47,7 +47,7 @@ export default async function CartPage({ searchParams }: Props) {
             <form action={removeCartItem}><input type="hidden" name="itemId" value={String(item.id)} /><button className="text-button">Retirer</button></form>
           </article>
         ))}
-        {rows.length > 0 ? <div className="cart-total"><strong>Total provisoire</strong><strong>{total.toLocaleString("fr-FR")} GDS</strong><p className="muted">Les frais de livraison seront calculés à la commande.</p><button className="primary-button" disabled>Passer à la commande — bientôt disponible</button></div> : null}
+        {rows.length > 0 ? <div className="cart-total"><strong>Total provisoire</strong><strong>{total.toLocaleString("fr-FR")} GDS</strong><p className="muted">Les frais de livraison seront calculés à la commande.</p><Link className="home-button" href="/checkout">Passer à la commande</Link></div> : null}
       </section>
     </main>
   );
