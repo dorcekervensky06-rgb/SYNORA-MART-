@@ -7,11 +7,9 @@ type Props = { searchParams: Promise<{ token?: string; error?: string; accepted?
 export default async function AcceptSellerInvitationPage({ searchParams }: Props) {
   const params = await searchParams;
   const { data } = await auth.getSession();
-  const errorText = params.error === "verify"
-    ? "Votre adresse e-mail doit être vérifiée avant d'accepter une invitation. La vérification d'e-mail n'est pas encore activée sur cet environnement."
-    : params.error
-      ? "Invitation invalide, expirée, déjà utilisée ou non associée à ce compte."
-      : null;
+  const errorText = params.error
+    ? "Invitation invalide, expirée, déjà utilisée ou non associée à ce compte."
+    : null;
   return (
     <main className="auth-shell">
       <section className="auth-card">
