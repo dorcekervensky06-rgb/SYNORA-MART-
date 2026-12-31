@@ -6,6 +6,22 @@ import { redirect } from "next/navigation";
 
 type ActionState = { error: string } | null;
 
+async function ensureClientProfile(user: { id: string; name: string; email: string }) {
+  if (!process.env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");
+  const sql = neon(process.env.DATABASE_URL);
+  await sql`
+    WITH new_profile AS (
+      INSERT INTO public.profiles (auth_user_id, full_name, email)
+      VALUES (${user.id}, ${user.name}, ${user.email})
+      ON CONFLICT (auth_user_id) DO NOTHING
+      RETURNING id
+    )
+    INSERT INTO public.user_roles (profile_id, role)
+    SELECT id, 'client'::public.account_role FROM new_profile
+    ON CONFLICT (profile_id, role) DO NOTHING
+  `;
+}
+
 export async function signUpWithEmail(_state: ActionState, formData: FormData): Promise<ActionState> {
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -39,7 +55,7 @@ export async function signUpWithEmail(_state: ActionState, formData: FormData): 
       ON CONFLICT (profile_id, role) DO NOTHING
     `;
   } catch {
-    return { error: "Le compte a été créé, mais le profil n'a pas pu être initialisé. Contactez le support avant de réessayer." };
+    return { error: "Le compte a été créé, mais le profil n'a pas pu être initialisé. Connectez-vous pour relancer la synchronisation ou contactez le support." };
   }
 
   redirect("/account");
@@ -48,8 +64,14 @@ export async function signUpWithEmail(_state: ActionState, formData: FormData): 
 export async function signInWithEmail(_state: ActionState, formData: FormData): Promise<ActionState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const { error } = await auth.signIn.email({ email, password });
-  if (error) return { error: "Adresse e-mail ou mot de passe incorrect." };
+  const { data, error } = await auth.signIn.email({ email, password });
+  if (error || !data?.user?.id) return { error: "Adresse e-mail ou mot de passe incorrect." };
+
+  try {
+    await ensureClientProfile({ id: data.user.id, name: data.user.name, email: data.user.email });
+  } catch {
+    return { error: "Connexion réussie, mais votre profil n'a pas pu être synchronisé. Réessayez plus tard." };
+  }
   redirect("/account");
 }
 
