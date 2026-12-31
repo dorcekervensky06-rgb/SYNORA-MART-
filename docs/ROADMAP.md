@@ -16,7 +16,9 @@
 - [ ] Brancher l'authentification native Android.
 
 ## Phase 2 — Parcours essentiels
-- [ ] Comptes client/vendeur et approbation des vendeurs invités.
+- [x] Formulaire de demande vendeur et création d'une boutique en attente.
+- [x] Interface privée d'examen des demandes et attribution du rôle vendeur après approbation.
+- [ ] Parcours d'invitation des vendeurs sélectionnés et notifications.
 - [ ] Boutiques, catalogue, variantes, images et stocks.
 - [ ] Panier, commande, livraison et suivi.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
@@ -26,12 +28,13 @@
 ## Phase 3 — Outils vendeurs et administration
 - [ ] Tableau de bord vendeur, factures et exports.
 - [ ] Rapports de livraison, réclamations et retours.
-- [ ] Panneau d'administration privé et journal d'audit.
+- [x] Première page d'administration privée pour l'approbation des vendeurs, avec journal d'audit.
+- [ ] Étendre le panneau d'administration aux commandes, paiements, commissions et modération.
 - [ ] Grossiste, coupons, promotions et SYNORA Boost.
 
 ## Phase 4 — Validation et publication
 - [x] Ajouter un workflow CI GitHub (vérification TypeScript et build Web).
-- [ ] Corriger tout échec de CI et valider les builds.
+- [ ] Vérifier la dernière exécution CI après les ajouts récents; les exécutions précédentes ont validé type-check Web, type-check Mobile et build Web.
 - [ ] Déploiement de prévisualisation Vercel après autorisation.
 - [ ] Tests Android et génération EAS.
 - [ ] Publication Production et configuration DNS uniquement après accord explicite.
