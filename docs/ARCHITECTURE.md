@@ -1,41 +1,45 @@
 # SYNORA Mart — Architecture technique
 
 ## Objectif
-Application marketplace multi-vendeurs pour Haïti, avec application Android et interface web. Le français est la langue par défaut; créole haïtien, anglais et espagnol sont disponibles.
+Marketplace haïtienne multi-vendeurs avec application Android et interface web. Le français est la langue par défaut; créole haïtien, anglais et espagnol sont prévus.
 
-## Stack
-- Mobile et web: React Native avec Expo et Expo Router.
-- Hébergement web: Vercel (déploiement désactivé tant que la configuration n'est pas validée).
-- Backend: projet Supabase distinct de SYNORA Digital.
-- Base de données: PostgreSQL via Supabase.
-- Authentification: Supabase Auth.
-- Fichiers: Supabase Storage.
-- Android: EAS Build pour générer l'APK.
+## Stack retenue
+- Web et API: Next.js (App Router), déployable sur Vercel après autorisation.
+- Android: React Native, Expo et Expo Router; génération APK/AAB avec EAS.
+- Backend et base relationnelle: projet Neon dédié `synora-mart`, PostgreSQL 17.
+- Authentification prévue: Neon Auth (Managed Better Auth), à configurer puis tester avant ouverture des comptes.
+- Fichiers: Neon Object Storage ou stockage S3 compatible, à configurer après validation des besoins.
+- Source de vérité: dépôt GitHub SYNORA-MART-.
 
-## Domaines prévus
-- mart.synoratech.net: interface web SYNORA Mart.
-- synoratech.net et les autres sous-domaines ne doivent pas être modifiés par ce projet.
+## Infrastructure isolée
+- Projet Neon: `misty-mouse-65227702`, région `aws-us-east-1`, branche `main`, base `synora_mart`.
+- Le projet est distinct de SYNORA Academy, SYNORA Digital et SYNORA Center.
+- Domaine web prévu: `mart.synoratech.net`.
+- Le domaine racine et les autres sous-domaines ne doivent pas être modifiés.
 
-## Rôles
-- Client et vendeur dans un même compte, avec bascule entre les deux modes.
-- Administrateur avec accès privé.
-- L'administrateur fondateur attribue et révoque manuellement les droits administrateur.
+## Comptes et rôles
+- Un même compte peut utiliser le mode client et le mode vendeur.
+- Les droits administrateur sont accordés et révoqués manuellement par le fondateur.
+- Les sessions simultanées sur plusieurs appareils doivent rester indépendantes.
+- Les coordonnées privées ne sont jamais exposées dans les pages publiques.
 
-## Principes de sécurité
-- RLS activé sur toutes les tables exposées.
-- Les clés privilégiées Supabase ne sont jamais intégrées à l'application mobile ou au navigateur.
-- Les opérations administratives sensibles passent par des fonctions serveur protégées.
-- Les coordonnées privées des clients et vendeurs ne sont pas publiées automatiquement.
-- Les sessions sur plusieurs appareils sont prises en charge.
+## Sécurité
+- RLS activé sur les tables exposées; en l'absence de politiques explicites, l'accès direct est refusé par défaut.
+- L'API serveur vérifie l'identité, les rôles et la propriété de chaque ressource avant toute lecture ou mutation.
+- Les secrets de base de données restent côté serveur et ne sont jamais préfixés `EXPO_PUBLIC_`.
+- Les opérations administratives sensibles sont exécutées côté serveur et journalisées.
+- Les messages ne sont accessibles qu'aux membres de la conversation.
+- Les règles RLS finales doivent être testées avec les rôles client, vendeur et administrateur avant toute mise en production.
 
-## Paiements V1
-- Paiement à la livraison.
-- Transfert MonCash/NatCash avec preuve téléversée et confirmation.
-- Les commissions ne sont comptabilisées comme acquises qu'après validation de la livraison et du paiement.
-- Aucun encaissement ou partage automatique des fonds sans intégration de paiement autorisée.
+## Vendeurs et paiements V1
+- Les vendeurs invités gèrent leurs propres produits, stocks et commandes.
+- Paiement à la livraison ou transfert MonCash/NatCash avec preuve et confirmation.
+- Une commission n'est due qu'après validation de la livraison et du paiement.
+- Le taux de commission reste à définir; aucun pourcentage n'est codé comme règle définitive.
+- Aucun encaissement ou partage automatique de fonds sans intégration de paiement autorisée.
 
 ## Publication
-- GitHub conserve le code source.
-- Vercel héberge uniquement la version web après validation.
-- EAS Build produit l'APK Android.
-- Aucun déploiement en production, changement DNS ou service payant ne sera activé sans validation explicite.
+- GitHub conserve le code source et les migrations versionnées.
+- Vercel hébergera le web après validation explicite.
+- EAS servira à produire l'APK Android.
+- Aucun déploiement Production, changement DNS ou service payant ne sera activé sans validation explicite.
