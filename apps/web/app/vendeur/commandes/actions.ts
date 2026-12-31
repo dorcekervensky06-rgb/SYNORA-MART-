@@ -103,6 +103,7 @@ export async function confirmCashOnDelivery(formData: FormData) {
       AND pay.method = 'cash_on_delivery'::public.payment_method
       AND pay.status = 'pending'::public.payment_status
       AND dr.customer_confirmed_at IS NOT NULL
+      AND dr.amount_paid_gdes >= o.total_gdes
     RETURNING pay.id
   `;
   if (rows[0]) await sql`
