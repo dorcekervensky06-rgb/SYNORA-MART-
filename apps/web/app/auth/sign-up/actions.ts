@@ -9,15 +9,19 @@ type ActionState = { error: string } | null;
 async function ensureClientProfile(user: { id: string; name: string; email: string }) {
   if (!process.env.DATABASE_URL) throw new Error("DATABASE_NOT_CONFIGURED");
   const sql = neon(process.env.DATABASE_URL);
+  const profiles = await sql`
+    INSERT INTO public.profiles (auth_user_id, full_name, email)
+    VALUES (${user.id}, ${user.name}, ${user.email})
+    ON CONFLICT (auth_user_id) DO UPDATE
+      SET full_name = EXCLUDED.full_name,
+          email = EXCLUDED.email
+    RETURNING id
+  `;
+  const profileId = profiles[0]?.id;
+  if (!profileId) throw new Error("PROFILE_SYNC_FAILED");
   await sql`
-    WITH new_profile AS (
-      INSERT INTO public.profiles (auth_user_id, full_name, email)
-      VALUES (${user.id}, ${user.name}, ${user.email})
-      ON CONFLICT (auth_user_id) DO NOTHING
-      RETURNING id
-    )
     INSERT INTO public.user_roles (profile_id, role)
-    SELECT id, 'client'::public.account_role FROM new_profile
+    VALUES (${profileId}, 'client'::public.account_role)
     ON CONFLICT (profile_id, role) DO NOTHING
   `;
 }
