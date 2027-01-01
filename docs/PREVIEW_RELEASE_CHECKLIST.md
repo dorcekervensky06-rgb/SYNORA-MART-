@@ -39,7 +39,7 @@ Après la création du compte fondateur, attribuer le rôle administrateur une s
 INSERT INTO public.user_roles (profile_id, role)
 SELECT id, 'administrator'::public.account_role
 FROM public.profiles
-WHERE lower(email) = lower('dorcekervensky06@gmail.com')
+WHERE lower(email) = lower('<EMAIL_DU_FONDATEUR>')
 ON CONFLICT (profile_id, role) DO NOTHING;
 ```
 
