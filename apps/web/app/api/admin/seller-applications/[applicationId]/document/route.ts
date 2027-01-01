@@ -18,19 +18,19 @@ export async function GET(_request: Request, context: { params: Promise<{ applic
   }
 
   const sql = neon(process.env.DATABASE_URL);
-  const admins = await sql\`
+  const admins = await sql`
     SELECT p.id FROM public.profiles p
     JOIN public.user_roles r ON r.profile_id = p.id AND r.role = 'administrator'::public.account_role
-    WHERE p.auth_user_id = \${data.user.id}
+    WHERE p.auth_user_id = ${data.user.id}
     LIMIT 1
-  \`;
+  `;
   if (!admins[0]) return NextResponse.json({ error: "Accès réservé à l'administration." }, { status: 403 });
 
-  const rows = await sql\`
+  const rows = await sql`
     SELECT identity_document_key FROM public.seller_applications
-    WHERE id = \${applicationId}
+    WHERE id = ${applicationId}
     LIMIT 1
-  \`;
+  `;
   if (!rows[0]?.identity_document_key) return NextResponse.json({ error: "Document introuvable." }, { status: 404 });
 
   const endpoint = process.env.AWS_ENDPOINT_URL_S3;
