@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import * as DocumentPicker from "expo-document-picker";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, useFocusEffect } from "expo-router";
 import { apiRequest } from "@/src/lib/mobile-auth";
@@ -10,10 +11,35 @@ type Order = {
   items:{title:string;quantity:number;line_total_gdes:number|string}[];
 };
 export default function OrdersScreen(){
- const [orders,setOrders]=useState<Order[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [confirming,setConfirming]=useState("");
+ const [orders,setOrders]=useState<Order[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [confirming,setConfirming]=useState("");const [uploading,setUploading]=useState("");const [uploadMessage,setUploadMessage]=useState("");
  const load=useCallback(async()=>{setLoading(true);setError("");try{const response=await apiRequest("/mobile/orders");const body=await response.json();if(!response.ok)throw new Error(body.error||"Impossible de charger les commandes.");setOrders(body.orders||[]);}catch(e){setError(e instanceof Error?e.message:"Erreur de connexion.");}finally{setLoading(false);}},[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
  async function confirmReceipt(orderId:string){setConfirming(orderId);setError("");try{const response=await apiRequest(`/mobile/orders/${orderId}/confirm-delivery`,{method:"POST"});const body=await response.json();if(!response.ok)throw new Error(body.error||"Impossible de confirmer la réception.");await load();}catch(e){setError(e instanceof Error?e.message:"Erreur de confirmation.");}finally{setConfirming("");}}
+ async function uploadPaymentProof(orderId:string){
+  setUploading(orderId);setUploadMessage("");
+  try{
+   const picked=await DocumentPicker.getDocumentAsync({type:["image/jpeg","image/png","image/webp","application/pdf"],copyToCacheDirectory:true,multiple:false});
+   if(picked.canceled||!picked.assets?.[0])return;
+   const file=picked.assets[0];
+   const contentType=file.mimeType||"";
+   if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(contentType)||typeof file.size==="number"&&file.size>5*1024*1024){
+    throw new Error("Choisissez un JPG, PNG, WebP ou PDF de 5 Mo maximum.");
+   }
+   const signedResponse=await apiRequest(`/orders/${orderId}/payment-proof/presign`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contentType})});
+   const signed=await signedResponse.json();
+   if(!signedResponse.ok)throw new Error(signed.error||"Impossible de préparer le téléversement.");
+   const local=await fetch(file.uri);const blob=await local.blob();
+   if(blob.size>5*1024*1024)throw new Error("Le fichier dépasse 5 Mo.");
+   const put=await fetch(signed.uploadUrl,{method:"PUT",headers:signed.requiredHeaders,body:blob});
+   if(!put.ok)throw new Error("Le téléversement a échoué.");
+   const confirmed=await apiRequest(`/orders/${orderId}/payment-proof/confirm`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:signed.key})});
+   const result=await confirmed.json();
+   if(!confirmed.ok)throw new Error(result.error||"Impossible d'enregistrer la preuve.");
+   setUploadMessage("Preuve envoyée. Elle attend la vérification de la boutique.");
+   await load();
+  }catch(e){setUploadMessage(e instanceof Error?e.message:"Erreur lors de l'envoi de la preuve.");}
+  finally{setUploading("");}
+ }
  return <SafeAreaView style={styles.safe}><View style={styles.header}><Link href="/compte" style={styles.link}>← Mon compte</Link><Text style={styles.brand}>SYNORA Mart</Text></View>
  <ScrollView contentContainerStyle={styles.content}><Text style={styles.title}>Mes commandes</Text>
  {loading?<ActivityIndicator size="large" color="#0284c7"/>:error?<Text style={styles.error}>{error}</Text>:orders.length===0?<Text style={styles.muted}>Vous n'avez pas encore de commande.</Text>:orders.map(order=><View key={order.id} style={styles.card}>
@@ -23,6 +49,9 @@ export default function OrdersScreen(){
   <View style={styles.totalRow}><Text style={styles.muted}>Livraison</Text><Text style={styles.value}>{Number(order.delivery_fee_gdes).toLocaleString("fr-FR")} GDS</Text></View>
   <View style={styles.totalRow}><Text style={styles.totalLabel}>Total</Text><Text style={styles.totalValue}>{Number(order.total_gdes).toLocaleString("fr-FR")} GDS</Text></View>
   <Text style={styles.muted}>Paiement : {order.payment_method||"—"} · {order.payment_status||"en attente"}</Text>
+  {["moncash","natcash"].includes(order.payment_method||"")&&["pending","rejected"].includes(order.payment_status||"")?<Pressable style={styles.confirmButton} disabled={uploading===order.id} onPress={()=>uploadPaymentProof(order.id)}><Text style={styles.confirmText}>{uploading===order.id?"Envoi de la preuve…":"Joindre la preuve de paiement"}</Text></Pressable>:null}
+  {order.payment_status==="proof_submitted"?<Text style={styles.muted}>Preuve envoyée : en attente de vérification.</Text>:null}
+  {uploadMessage?<Text style={styles.error}>{uploadMessage}</Text>:null}
   <Text style={styles.muted}>Rapport livraison : {order.delivery_report_status||"en préparation"} · Réception : {order.customer_confirmed_at?"confirmée":"en attente"}</Text>
   {order.status==="shipped"&&order.delivery_report_status==="pending"&&!order.customer_confirmed_at?<Pressable style={styles.confirmButton} disabled={confirming===order.id} onPress={()=>confirmReceipt(order.id)}><Text style={styles.confirmText}>{confirming===order.id?"Confirmation…":"Confirmer la réception"}</Text></Pressable>:null}
  </View>)}
