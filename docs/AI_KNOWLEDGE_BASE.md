@@ -39,6 +39,10 @@ Les répartitions sont des quotas de planification, pas des contenus déjà réd
 - Champs acceptés : category, language (ht/fr/en/es/multi), title, content, keywords, sourceLabel et sourceUrl.
 - Les doublons sont filtrés par empreinte SHA-256; les entrées non documentées ou sans source ne doivent pas être importées.
 
+## Premier corpus de départ
+
+Le fichier `docs/ai-knowledge-seed.json` contient 40 fiches initiales en français, créole haïtien, anglais et espagnol. Elles décrivent uniquement des comportements vérifiés dans les routes et l'interface du dépôt. Elles sont destinées à l'import via `/admin/ai-knowledge` et restent en brouillon jusqu'à leur validation par un administrateur. Ce corpus de départ ne constitue pas une base de 200 000 entrées et ne remplace pas les futures politiques officielles, les conditions commerciales ou les guides utilisateurs validés.
+
 ## Exemple d'import
 ```json
 {
