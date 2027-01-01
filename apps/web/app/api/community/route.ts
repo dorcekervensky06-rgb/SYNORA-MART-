@@ -18,7 +18,7 @@ export async function GET(req:Request){
   const url=new URL(req.url);
   const postId=url.searchParams.get("postId")||"";
   if(postId){
-    if(!/^[0-9a-f-]{36}$/i.test(postId))return NextResponse.json({error:"Publication invalide."},{status:400});
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId))return NextResponse.json({error:"Publication invalide."},{status:400});
     const comments=await c.sql`SELECT cc.id,cc.body,cc.created_at,p.full_name FROM public.community_comments cc JOIN public.profiles p ON p.id=cc.author_profile_id WHERE cc.post_id=${postId} AND cc.status='published' AND EXISTS(SELECT 1 FROM public.community_posts cp WHERE cp.id=cc.post_id AND cp.status='published') ORDER BY cc.created_at ASC LIMIT 200`;
     return NextResponse.json({comments});
   }
@@ -41,13 +41,13 @@ export async function POST(req:Request){
     return NextResponse.json({postId:rows[0].id},{status:201});
   }
   if(action==="comment"){
-    if(!/^[0-9a-f-]{36}$/i.test(postId)||body.length<1||body.length>1500)return NextResponse.json({error:"Commentaire invalide."},{status:400});
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId)||body.length<1||body.length>1500)return NextResponse.json({error:"Commentaire invalide."},{status:400});
     const rows=await c.sql`INSERT INTO public.community_comments(post_id,author_profile_id,body) SELECT ${postId},${c.id},${body} WHERE EXISTS(SELECT 1 FROM public.community_posts WHERE id=${postId} AND status='published') RETURNING id`;
     if(!rows[0])return NextResponse.json({error:"Publication introuvable."},{status:404});
     return NextResponse.json({commentId:rows[0].id},{status:201});
   }
   if(action==="react"){
-    if(!/^[0-9a-f-]{36}$/i.test(postId))return NextResponse.json({error:"Publication invalide."},{status:400});
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId))return NextResponse.json({error:"Publication invalide."},{status:400});
     const reaction=["like","useful","support"].includes(String(b.reaction))?String(b.reaction):"like";
     const rows=await c.sql`INSERT INTO public.community_reactions(post_id,profile_id,reaction) SELECT ${postId},${c.id},${reaction} WHERE EXISTS(SELECT 1 FROM public.community_posts WHERE id=${postId} AND status='published') ON CONFLICT(post_id,profile_id) DO UPDATE SET reaction=EXCLUDED.reaction RETURNING post_id`;
     if(!rows[0])return NextResponse.json({error:"Publication introuvable."},{status:404});
@@ -56,7 +56,7 @@ export async function POST(req:Request){
   if(action==="report"){
     const reason=String(b.reason||"Contenu à examiner par la modération.").trim().slice(0,1000);
     if(Boolean(postId)===Boolean(commentId))return NextResponse.json({error:"Un seul contenu doit être signalé."},{status:400});
-    if(postId&&!/^[0-9a-f-]{36}$/i.test(postId)||commentId&&!/^[0-9a-f-]{36}$/i.test(commentId))return NextResponse.json({error:"Contenu invalide."},{status:400});
+    if(postId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId)||commentId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(commentId))return NextResponse.json({error:"Contenu invalide."},{status:400});
     const rows=postId
       ?await c.sql`INSERT INTO public.community_reports(post_id,reported_by,reason) SELECT ${postId},${c.id},${reason} WHERE EXISTS(SELECT 1 FROM public.community_posts WHERE id=${postId}) RETURNING id`
       :await c.sql`INSERT INTO public.community_reports(comment_id,reported_by,reason) SELECT ${commentId},${c.id},${reason} WHERE EXISTS(SELECT 1 FROM public.community_comments WHERE id=${commentId}) RETURNING id`;
