@@ -32,7 +32,7 @@ export async function createSellerInvitation(formData: FormData) {
   const productType = String(formData.get("productType") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
 
-  if (!/^\\S+@\\S+\\.\\S+$/.test(email) || storeName.length < 2 || storeName.length > 120 ||
+  if (!/^\S+@\S+\.\S+$/.test(email) || storeName.length < 2 || storeName.length > 120 ||
       city.length < 2 || city.length > 100 || productType.length < 2 || productType.length > 120 ||
       description.length > 1000) {
     redirect("/admin/seller-invitations?error=invalid");
