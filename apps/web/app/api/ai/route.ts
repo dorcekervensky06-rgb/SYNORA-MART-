@@ -13,7 +13,7 @@ export async function GET(req:Request){
   const profileId=profiles[0].id;
   const conversationId=new URL(req.url).searchParams.get("conversationId");
   if(conversationId){
-    if(!/^[0-9a-f-]{36}$/i.test(conversationId))return NextResponse.json({error:"Identifiant de conversation invalide."},{status:400});
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId))return NextResponse.json({error:"Identifiant de conversation invalide."},{status:400});
     const owned=await sql`SELECT id,title,created_at,updated_at FROM public.ai_conversations WHERE id=${conversationId} AND profile_id=${profileId} LIMIT 1`;
     if(!owned[0])return NextResponse.json({error:"Conversation non autorisée."},{status:403});
     const messages=await sql`SELECT id,role,body,created_at FROM public.ai_messages WHERE conversation_id=${conversationId} ORDER BY created_at ASC LIMIT 200`;
@@ -39,7 +39,7 @@ export async function POST(req:Request){
   const usage=await sql`SELECT count(*)::int AS total FROM public.ai_messages am JOIN public.ai_conversations ac ON ac.id=am.conversation_id WHERE ac.profile_id=${p[0].id} AND am.created_at>now()-interval '1 hour'`;
   if(Number(usage[0]?.total||0)>=60)return NextResponse.json({error:"Limite horaire atteinte. Réessayez plus tard."},{status:429});
   let conversationId=String(b.conversationId||"");
-  if(conversationId&&!/^[0-9a-f-]{36}$/i.test(conversationId))return NextResponse.json({error:"Identifiant de conversation invalide."},{status:400});
+  if(conversationId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId))return NextResponse.json({error:"Identifiant de conversation invalide."},{status:400});
   if(conversationId){
     const owned=await sql`SELECT id FROM public.ai_conversations WHERE id=${conversationId} AND profile_id=${p[0].id} LIMIT 1`;
     if(!owned[0])return NextResponse.json({error:"Conversation non autorisée."},{status:403});
