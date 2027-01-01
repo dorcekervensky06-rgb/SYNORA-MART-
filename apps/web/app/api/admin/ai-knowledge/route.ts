@@ -65,7 +65,7 @@ export async function PATCH(req:Request){
   try{body=await req.json();}catch{return NextResponse.json({error:"JSON invalide."},{status:400});}
   const id=String(body.id||"");
   const action=String(body.action||"");
-  if(!/^[0-9a-f-]{36}$/i.test(id)||!["publish","archive","draft"].includes(action))return NextResponse.json({error:"Action ou identifiant invalide."},{status:400});
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)||!["publish","archive","draft"].includes(action))return NextResponse.json({error:"Action ou identifiant invalide."},{status:400});
   const rows=action==="publish"
     ?await c.sql`UPDATE public.ai_knowledge_entries SET status='published',reviewed_by=${c.profileId},reviewed_at=now(),updated_at=now() WHERE id=${id} AND status='draft' RETURNING id,status`
     :action==="archive"
