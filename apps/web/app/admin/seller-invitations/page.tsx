@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
@@ -26,9 +27,12 @@ export default async function SellerInvitationsPage({ searchParams }: Props) {
     FROM public.seller_invitations
     ORDER BY created_at DESC LIMIT 50
   `;
-  const origin = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const invitationUrl = params.created
-    ? `${origin}/vendeur/accepter?token=${encodeURIComponent(params.created)}`
+  const cookieStore = await cookies();
+  const flashToken = params.created === "1"
+    ? cookieStore.get("synora_mart_invitation_flash")?.value
+    : undefined;
+  const invitationUrl = flashToken && /^[A-Za-z0-9_-]{40,60}$/.test(flashToken)
+    ? `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/vendeur/accepter#token=${encodeURIComponent(flashToken)}`
     : null;
 
   return (
@@ -39,10 +43,12 @@ export default async function SellerInvitationsPage({ searchParams }: Props) {
         <h1>Inviter un commerçant</h1>
         <p className="muted">Les invitations sont privées, valables 7 jours et utilisables une seule fois. Aucun compte vendeur n'est créé avant validation de la boutique.</p>
         {params.error ? <p role="alert" className="form-error">Impossible de traiter cette opération. Vérifiez les champs et réessayez.</p> : null}
+        {params.revoked ? <p className="muted">Invitation révoquée.</p> : null}
+        {params.created && !invitationUrl ? <p role="alert" className="form-error">L'invitation a été créée, mais le lien temporaire n'est plus disponible. Révoquez-la si nécessaire et créez-en une nouvelle.</p> : null}
         {invitationUrl ? (
           <div className="account-details">
             <h2>Invitation créée</h2>
-            <p>Copiez ce lien et transmettez-le au commerçant concerné. Aucun e-mail n'a été envoyé automatiquement.</p>
+            <p>Copiez ce lien et transmettez-le au commerçant concerné. Le jeton n'apparaît pas dans l'adresse de cette page. Aucun e-mail n'a été envoyé automatiquement.</p>
             <input readOnly value={invitationUrl} aria-label="Lien d'invitation" />
           </div>
         ) : null}
