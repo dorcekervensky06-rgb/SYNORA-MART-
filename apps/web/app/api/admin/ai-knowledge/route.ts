@@ -16,12 +16,13 @@ async function adminContext(){
 export async function GET(){
   const c=await adminContext();
   if(!c)return NextResponse.json({error:"Accès administrateur requis."},{status:403});
-  const [rows,total]=await Promise.all([
+  const [rows,total,latest]=await Promise.all([
     c.sql`SELECT status,count(*)::int AS total FROM public.ai_knowledge_entries GROUP BY status ORDER BY status`,
-    c.sql`SELECT count(*)::int AS total,count(DISTINCT category)::int AS categories,count(DISTINCT language)::int AS languages FROM public.ai_knowledge_entries`
+    c.sql`SELECT count(*)::int AS total,count(DISTINCT category)::int AS categories,count(DISTINCT language)::int AS languages FROM public.ai_knowledge_entries`,
+    c.sql`SELECT id,category,language,title,source_label,status,created_at FROM public.ai_knowledge_entries ORDER BY created_at DESC LIMIT 50`
   ]);
   const count=Number(total[0]?.total||0);
-  return NextResponse.json({total:count,categories:total[0]?.categories||0,languages:total[0]?.languages||0,byStatus:rows,target:200000,remaining:Math.max(0,200000-count),batches:{maxEntries:100}});
+  return NextResponse.json({total:count,categories:total[0]?.categories||0,languages:total[0]?.languages||0,byStatus:rows,latest,target:200000,remaining:Math.max(0,200000-count),batches:{maxEntries:100}});
 }
 
 export async function POST(req:Request){
@@ -41,7 +42,7 @@ export async function POST(req:Request){
     const keywords=Array.isArray(item.keywords)?item.keywords.map(x=>String(x).trim().toLowerCase()).filter(Boolean).slice(0,40):[];
     const sourceLabel=String(item.sourceLabel||defaultSource).trim().slice(0,180);
     const sourceUrl=item.sourceUrl?String(item.sourceUrl).trim().slice(0,1000):null;
-    const status=item.status==="published"?"published":"draft";
+    const status="draft";
     if(!["ht","fr","en","es","multi"].includes(language)||category.length<2||title.length<3||title.length>240||content.length<20||content.length>20000||!sourceLabel)return NextResponse.json({error:"Une entrée contient des champs invalides."},{status:400});
     if(sourceUrl&&!/^https:\/\//i.test(sourceUrl))return NextResponse.json({error:"Les sources URL doivent utiliser HTTPS."},{status:400});
     const hash=createHash("sha256").update([language,category,title.toLowerCase(),content.toLowerCase()].join("\n")).digest("hex");
@@ -56,4 +57,21 @@ export async function POST(req:Request){
   const count=await c.sql`SELECT count(*)::int AS total FROM public.ai_knowledge_entries`;
   const total=Number(count[0]?.total||0);
   return NextResponse.json({batchId:batch[0].id,submitted:validated.length,inserted,duplicates,total,remainingToTarget:Math.max(0,200000-total)},{status:201});
+}
+
+export async function PATCH(req:Request){
+  const c=await adminContext();
+  if(!c)return NextResponse.json({error:"Accès administrateur requis."},{status:403});
+  let body:{id?:string;action?:string};
+  try{body=await req.json();}catch{return NextResponse.json({error:"JSON invalide."},{status:400});}
+  const id=String(body.id||"");
+  const action=String(body.action||"");
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!["publish","archive","draft"].includes(action))return NextResponse.json({error:"Action ou identifiant invalide."},{status:400});
+  const rows=action==="publish"
+    ?await c.sql`UPDATE public.ai_knowledge_entries SET status='published',reviewed_by=${c.profileId},reviewed_at=now(),updated_at=now() WHERE id=${id} AND status='draft' RETURNING id,status`
+    :action==="archive"
+      ?await c.sql`UPDATE public.ai_knowledge_entries SET status='archived',updated_at=now() WHERE id=${id} AND status<>'archived' RETURNING id,status`
+      :await c.sql`UPDATE public.ai_knowledge_entries SET status='draft',reviewed_by=NULL,reviewed_at=NULL,updated_at=now() WHERE id=${id} AND status='published' RETURNING id,status`;
+  if(!rows[0])return NextResponse.json({error:"Entrée introuvable ou statut incompatible."},{status:404});
+  return NextResponse.json({entry:rows[0]});
 }
