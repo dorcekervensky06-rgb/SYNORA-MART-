@@ -107,20 +107,27 @@ export async function POST(request: Request) {
         (SELECT count(*) FROM public.cart_items ci JOIN buyer_cart bc ON bc.id = ci.cart_id) AS cart_count,
         (SELECT count(*) FROM cart_lines) AS valid_count,
         (SELECT count(*) FROM stock_demand) AS variant_count
+    ), locked_variants AS MATERIALIZED (
+      SELECT pv.id, pv.stock_quantity, d.quantity
+      FROM public.product_variants pv
+      JOIN stock_demand d ON d.variant_id = pv.id
+      ORDER BY pv.id
+      FOR UPDATE OF pv
+    ), stock_ready AS (
+      SELECT
+        count(*) = (SELECT variant_count FROM cart_validation)
+        AND COALESCE(bool_and(stock_quantity >= quantity), false) AS ok
+      FROM locked_variants
     ), stock_updated AS (
       UPDATE public.product_variants pv
-      SET stock_quantity = pv.stock_quantity - d.quantity
-      FROM stock_demand d
-      WHERE pv.id = d.variant_id
+      SET stock_quantity = lv.stock_quantity - lv.quantity
+      FROM locked_variants lv CROSS JOIN stock_ready sr
+      WHERE pv.id = lv.id
+        AND sr.ok
         AND (SELECT cart_count FROM cart_validation) > 0
         AND (SELECT cart_count FROM cart_validation) = (SELECT valid_count FROM cart_validation)
         AND EXISTS (SELECT 1 FROM selected_zone)
         AND EXISTS (SELECT 1 FROM commission)
-        AND NOT EXISTS (
-          SELECT 1 FROM stock_demand d2
-          JOIN public.product_variants pv2 ON pv2.id = d2.variant_id
-          WHERE pv2.stock_quantity < d2.quantity
-        )
       RETURNING pv.id
     ), address_created AS (
       INSERT INTO public.delivery_addresses
