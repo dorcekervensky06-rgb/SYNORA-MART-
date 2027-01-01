@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS public.ai_knowledge_entries (
 );
 
 CREATE OR REPLACE FUNCTION public.ai_knowledge_entries_search_vector_update()
-RETURNS trigger LANGUAGE plpgsql AS $
+RETURNS trigger LANGUAGE plpgsql AS $func$
 BEGIN
   NEW.search_vector :=
     setweight(to_tsvector('simple'::regconfig, coalesce(NEW.title,'')), 'A') ||
@@ -31,7 +31,7 @@ BEGIN
   NEW.updated_at := now();
   RETURN NEW;
 END;
-$;
+$func$;
 
 DROP TRIGGER IF EXISTS ai_knowledge_entries_search_vector_trigger ON public.ai_knowledge_entries;
 CREATE TRIGGER ai_knowledge_entries_search_vector_trigger
