@@ -48,11 +48,10 @@ export async function POST(req:Request){
     const hash=createHash("sha256").update([language,category,title.toLowerCase(),content.toLowerCase()].join("\n")).digest("hex");
     validated.push({category,language,title,content,keywords,sourceLabel,sourceUrl,status,hash});
   }
-  let inserted=0,duplicates=0;
-  for(const item of validated){
-    const rows=await c.sql`INSERT INTO public.ai_knowledge_entries(category,language,title,content,keywords,source_label,source_url,content_hash,status,created_by,reviewed_by,reviewed_at) VALUES(${item.category},${item.language},${item.title},${item.content},${item.keywords},${item.sourceLabel},${item.sourceUrl},${item.hash},${item.status},${c.profileId},CASE WHEN ${item.status}='published' THEN ${c.profileId}::uuid ELSE NULL END,CASE WHEN ${item.status}='published' THEN now() ELSE NULL END) ON CONFLICT(content_hash) DO NOTHING RETURNING id`;
-    if(rows.length)inserted++;else duplicates++;
-  }
+  const importPayload=JSON.stringify(validated.map(({sourceLabel,sourceUrl,hash,...item})=>({...item,source_label:sourceLabel,source_url:sourceUrl,content_hash:hash})));
+  const insertedRows=await c.sql`INSERT INTO public.ai_knowledge_entries(category,language,title,content,keywords,source_label,source_url,content_hash,status,created_by) SELECT item.category,item.language,item.title,item.content,item.keywords,item.source_label,item.source_url,item.content_hash,'draft',${c.profileId} FROM jsonb_to_recordset(${importPayload}::jsonb) AS item(category text,language text,title text,content text,keywords text[],source_label text,source_url text,content_hash text) ON CONFLICT(content_hash) DO NOTHING RETURNING id`;
+  const inserted=insertedRows.length;
+  const duplicates=validated.length-inserted;
   const batch=await c.sql`INSERT INTO public.ai_knowledge_import_batches(imported_by,source_label,submitted_count,inserted_count,duplicate_count) VALUES(${c.profileId},${defaultSource},${validated.length},${inserted},${duplicates}) RETURNING id`;
   const count=await c.sql`SELECT count(*)::int AS total FROM public.ai_knowledge_entries`;
   const total=Number(count[0]?.total||0);
