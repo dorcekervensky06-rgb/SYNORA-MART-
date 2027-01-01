@@ -54,6 +54,11 @@ export async function submitSellerApplication(formData: FormData) {
     redirect("/vendeur/inscription?error=storage");
   }
 
+  const fileBytes = Buffer.from(await document.arrayBuffer());
+  const isJpeg = document.type === "image/jpeg" && fileBytes.length >= 3 && fileBytes[0] === 0xff && fileBytes[1] === 0xd8 && fileBytes[2] === 0xff;
+  const isPng = document.type === "image/png" && fileBytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const isPdf = document.type === "application/pdf" && fileBytes.subarray(0, 5).toString("ascii") === "%PDF-";
+  if (!isJpeg && !isPng && !isPdf) redirect("/vendeur/inscription?error=invalid");
   const extension = document.type === "image/jpeg" ? "jpg" : document.type === "image/png" ? "png" : "pdf";
   const key = `seller-verification/${profileId}/${randomUUID()}.${extension}`;
   const s3 = new S3Client({
@@ -63,7 +68,7 @@ export async function submitSellerApplication(formData: FormData) {
   await s3.send(new PutObjectCommand({
     Bucket: PRIVATE_BUCKET,
     Key: key,
-    Body: Buffer.from(await document.arrayBuffer()),
+    Body: fileBytes,
     ContentType: document.type,
     ContentLength: document.size,
   }));
