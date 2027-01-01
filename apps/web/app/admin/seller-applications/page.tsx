@@ -22,7 +22,7 @@ export default async function SellerApplicationsPage() {
   if (!admins[0]) redirect("/account");
 
   const applications = await sql`
-    SELECT s.id, s.name, s.city, s.product_type, s.description, s.created_at,
+    SELECT s.id, s.seller_code, s.name, s.city, s.product_type, s.description, s.created_at,
            p.full_name, p.email
     FROM public.stores s
     JOIN public.profiles p ON p.id = s.owner_profile_id
