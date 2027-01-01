@@ -41,6 +41,11 @@ export async function GET(_request: Request, context: { params: Promise<{ applic
     return NextResponse.json({ error: "Stockage non configuré." }, { status: 503 });
   }
 
+  await sql`
+    INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id)
+    VALUES (${admins[0].id}, 'seller_identity_document_viewed', 'seller_application', ${applicationId})
+  `;
+
   const s3 = new S3Client({
     region, endpoint, forcePathStyle: true,
     credentials: { accessKeyId, secretAccessKey },
