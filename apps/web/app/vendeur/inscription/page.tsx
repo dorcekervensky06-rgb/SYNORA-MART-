@@ -16,7 +16,7 @@ export default async function SellerRegistrationPage({ searchParams }: Props) {
   const sql = neon(process.env.DATABASE_URL);
   const profile = await sql`
     SELECT p.id, p.email, a.status, a.admin_note, a.seller_code,
-           s.seller_code AS approved_seller_code
+           s.seller_code AS approved_seller_code, s.id AS approved_store_id
     FROM public.profiles p
     LEFT JOIN public.seller_applications a ON a.profile_id = p.id
     LEFT JOIN public.stores s ON s.owner_profile_id = p.id AND s.status = 'approved'::public.store_status
@@ -26,7 +26,8 @@ export default async function SellerRegistrationPage({ searchParams }: Props) {
   if (!profile[0]) redirect("/account");
 
   const sellerCode = profile[0].approved_seller_code ?? profile[0].seller_code;
-  const submitted = params.submitted === "1" || ["pending", "approved"].includes(String(profile[0].status ?? ""));
+  const isApproved = Boolean(profile[0].approved_store_id) || profile[0].status === "approved";
+  const submitted = params.submitted === "1" || isApproved || profile[0].status === "pending";
   return (
     <main className="auth-shell">
       <section className="auth-card">
@@ -34,11 +35,11 @@ export default async function SellerRegistrationPage({ searchParams }: Props) {
         <p className="eyebrow">ESPACE VENDEUR</p>
         <h1>Devenir vendeur</h1>
         {submitted ? <div className="account-details">
-          <h2>{profile[0].status === "approved" ? "Demande approuvée" : "Demande en cours"}</h2>
-          <p>{profile[0].status === "approved" ? "Votre boutique est validée. Vous pouvez maintenant accéder à votre espace vendeur." : "Votre demande a été envoyée. L'équipe SYNORA Mart doit vérifier vos informations et votre pièce d'identité avant d'autoriser la vente."}</p>
+          <h2>{isApproved ? "Demande approuvée" : "Demande en cours"}</h2>
+          <p>{isApproved ? "Votre boutique est validée. Vous pouvez maintenant accéder à votre espace vendeur." : "Votre demande a été envoyée. L'équipe SYNORA Mart doit vérifier vos informations et votre pièce d'identité avant d'autoriser la vente."}</p>
           {sellerCode ? <p><strong>Votre code vendeur :</strong> {String(sellerCode)}</p> : null}
           <p><strong>Adresse e-mail :</strong> {String(profile[0].email ?? data.user.email ?? "")}</p>
-          <p><strong>Statut :</strong> {String(profile[0].status ?? "pending")}</p>
+          <p><strong>Statut :</strong> {isApproved ? "approved" : "pending"}</p>
           {profile[0].admin_note ? <p><strong>Note de l'administration :</strong> {String(profile[0].admin_note)}</p> : null}
         </div> : <>
           <p className="muted">L'adresse e-mail de votre compte sera utilisée. Vos informations légales et votre pièce d'identité resteront privées et accessibles uniquement aux administrateurs autorisés.</p>
