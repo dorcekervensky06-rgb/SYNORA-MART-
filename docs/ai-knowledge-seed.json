@@ -1,0 +1,565 @@
+{
+  "sourceLabel": "Code source SYNORA Mart — version de travail du 1er janvier 2027",
+  "entries": [
+    {
+      "category": "grossiste",
+      "language": "fr",
+      "title": "Conditions pour proposer un produit en gros",
+      "content": "Un produit peut être proposé dans SYNORA Grossiste lorsqu’il est publié dans une boutique approuvée et que l’option de vente en gros est activée.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "grossiste",
+        "produit",
+        "boutique",
+        "publication"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "ht",
+      "title": "Kondisyon pou mete yon pwodwi an gwo",
+      "content": "Yon pwodwi ka parèt nan SYNORA Grossiste lè li pibliye nan yon boutik ki apwouve epi opsyon vant an gwo a aktive.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "grossiste",
+        "pwodwi",
+        "boutik",
+        "pibliye"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "en",
+      "title": "Requirements for wholesale products",
+      "content": "A product can appear in SYNORA Wholesale when it is published in an approved store and wholesale availability is enabled.",
+      "sourceLabel": "Verified code source: apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "wholesale",
+        "product",
+        "store",
+        "published"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "es",
+      "title": "Requisitos para productos al por mayor",
+      "content": "Un producto puede aparecer en SYNORA Grossiste cuando está publicado en una tienda aprobada y tiene activada la opción de venta al por mayor.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "mayorista",
+        "producto",
+        "tienda",
+        "publicado"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "fr",
+      "title": "Règle des paliers de gros",
+      "content": "Un vendeur peut enregistrer un palier de gros avec une quantité minimale d’au moins deux unités et un prix unitaire inférieur au prix de détail.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/wholesale/[productId]/tiers/route.ts",
+      "keywords": [
+        "palier",
+        "quantité minimale",
+        "prix de gros",
+        "vendeur"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "ht",
+      "title": "Règ pou nivo pri an gwo",
+      "content": "Yon vandè ka mete yon nivo pri an gwo si kantite minimòm nan omwen de inite epi pri pa inite a pi ba pase pri detay la.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/wholesale/[productId]/tiers/route.ts",
+      "keywords": [
+        "nivo",
+        "kantite minimòm",
+        "pri an gwo",
+        "vandè"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "en",
+      "title": "Wholesale tier pricing rule",
+      "content": "A seller can create a wholesale price tier with a minimum quantity of at least two units and a unit price below the retail price.",
+      "sourceLabel": "Verified code source: apps/web/app/api/wholesale/[productId]/tiers/route.ts",
+      "keywords": [
+        "tier",
+        "minimum quantity",
+        "wholesale price",
+        "seller"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "es",
+      "title": "Regla de precios por volumen",
+      "content": "Un vendedor puede crear un nivel de precio mayorista con una cantidad mínima de dos unidades y un precio unitario inferior al precio minorista.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/wholesale/[productId]/tiers/route.ts",
+      "keywords": [
+        "nivel",
+        "cantidad mínima",
+        "precio mayorista",
+        "vendedor"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "fr",
+      "title": "Demander un devis en gros",
+      "content": "Un acheteur connecté peut demander un devis pour un produit publié et disponible en gros dans une boutique approuvée. La demande ne peut pas concerner sa propre boutique.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "devis",
+        "acheteur",
+        "produit",
+        "commande en gros"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "ht",
+      "title": "Mande yon devis pou achte an gwo",
+      "content": "Yon achtè ki konekte ka mande yon devis pou yon pwodwi ki pibliye epi ki disponib an gwo nan yon boutik ki apwouve. Li pa ka mande devis pou pwòp boutik li.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "devis",
+        "achtè",
+        "pwodwi",
+        "achte an gwo"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "en",
+      "title": "Requesting a wholesale quote",
+      "content": "A signed-in buyer can request a quote for a published wholesale product from an approved store. Buyers cannot request a quote from their own store.",
+      "sourceLabel": "Verified code source: apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "quote",
+        "buyer",
+        "product",
+        "wholesale"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "grossiste",
+      "language": "es",
+      "title": "Solicitar una cotización mayorista",
+      "content": "Un comprador conectado puede solicitar una cotización de un producto publicado y disponible al por mayor en una tienda aprobada. No puede solicitarla a su propia tienda.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/wholesale/route.ts",
+      "keywords": [
+        "cotización",
+        "comprador",
+        "producto",
+        "mayorista"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "fr",
+      "title": "Activation d’une campagne SYNORA Boost",
+      "content": "Une campagne SYNORA Boost reste en attente après sa création. Elle ne devient active qu’après l’envoi d’une preuve de paiement et la confirmation de celle-ci par l’administration.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/[campaignId]/review/route.ts",
+      "keywords": [
+        "boost",
+        "campagne",
+        "paiement",
+        "activation"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "ht",
+      "title": "Aktivasyon yon kanpay SYNORA Boost",
+      "content": "Yon kanpay SYNORA Boost rete an atant apre kreyasyon li. Li aktive sèlman apre yo soumèt prèv peman epi administrasyon an konfime peman an.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/boost/[campaignId]/review/route.ts",
+      "keywords": [
+        "boost",
+        "kanpay",
+        "peman",
+        "aktivasyon"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "en",
+      "title": "Activating a SYNORA Boost campaign",
+      "content": "A SYNORA Boost campaign remains pending after creation. It becomes active only after payment proof is submitted and the administration confirms the payment.",
+      "sourceLabel": "Verified code source: apps/web/app/api/boost/[campaignId]/review/route.ts",
+      "keywords": [
+        "boost",
+        "campaign",
+        "payment",
+        "activation"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "es",
+      "title": "Activación de una campaña SYNORA Boost",
+      "content": "Una campaña SYNORA Boost permanece pendiente después de su creación. Solo se activa cuando se presenta un comprobante de pago y la administración confirma el pago.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/boost/[campaignId]/review/route.ts",
+      "keywords": [
+        "boost",
+        "campaña",
+        "pago",
+        "activación"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "fr",
+      "title": "Modes de paiement acceptés pour une campagne Boost",
+      "content": "Pour soumettre une preuve de paiement d’une campagne Boost, les modes disponibles dans l’application sont MonCash et NatCash.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/[campaignId]/proof/presign/route.ts",
+      "keywords": [
+        "boost",
+        "MonCash",
+        "NatCash",
+        "preuve de paiement"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "ht",
+      "title": "Mwayen peman pou yon kanpay Boost",
+      "content": "Pou soumèt prèv peman yon kanpay Boost, aplikasyon an ofri MonCash ak NatCash kòm mwayen peman.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/boost/[campaignId]/proof/presign/route.ts",
+      "keywords": [
+        "boost",
+        "MonCash",
+        "NatCash",
+        "prèv peman"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "en",
+      "title": "Payment methods for Boost campaigns",
+      "content": "The application currently offers MonCash and NatCash as payment methods when submitting proof of payment for a Boost campaign.",
+      "sourceLabel": "Verified code source: apps/web/app/api/boost/[campaignId]/proof/presign/route.ts",
+      "keywords": [
+        "boost",
+        "MonCash",
+        "NatCash",
+        "payment proof"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "es",
+      "title": "Métodos de pago para campañas Boost",
+      "content": "La aplicación ofrece actualmente MonCash y NatCash como métodos de pago al presentar el comprobante de una campaña Boost.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/boost/[campaignId]/proof/presign/route.ts",
+      "keywords": [
+        "boost",
+        "MonCash",
+        "NatCash",
+        "comprobante de pago"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "fr",
+      "title": "Quand demander un retour",
+      "content": "Une demande de retour peut être créée pour un article d’une commande livrée ou contestée, si aucune autre demande non rejetée n’existe déjà pour cet article.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/returns/route.ts",
+      "keywords": [
+        "retour",
+        "commande livrée",
+        "article",
+        "demande"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "ht",
+      "title": "Kilè pou mande retou yon atik",
+      "content": "Ou ka kreye yon demann retou pou yon atik nan yon kòmann ki livre oswa ki gen yon litij, si pa gen yon lòt demann ki poko rejte pou menm atik la.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/returns/route.ts",
+      "keywords": [
+        "retou",
+        "kòmann livre",
+        "atik",
+        "demann"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "en",
+      "title": "When a return can be requested",
+      "content": "A return can be requested for an item in a delivered or disputed order, provided there is no other non-rejected return request for that item.",
+      "sourceLabel": "Verified code source: apps/web/app/api/returns/route.ts",
+      "keywords": [
+        "return",
+        "delivered order",
+        "item",
+        "request"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "es",
+      "title": "Cuándo se puede solicitar una devolución",
+      "content": "Se puede solicitar la devolución de un artículo de un pedido entregado o disputado, siempre que no exista otra solicitud de devolución no rechazada para ese artículo.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/returns/route.ts",
+      "keywords": [
+        "devolución",
+        "pedido entregado",
+        "artículo",
+        "solicitud"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "fr",
+      "title": "Étapes administratives d’un retour",
+      "content": "L’administration peut autoriser ou rejeter une demande. Après autorisation, elle peut confirmer la réception de l’article, puis enregistrer le remboursement avec un montant et une référence.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/returns/[returnId]/review/route.ts",
+      "keywords": [
+        "retour",
+        "administration",
+        "réception",
+        "remboursement"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "ht",
+      "title": "Etap administrasyon pou yon retou",
+      "content": "Administrasyon an ka aksepte oswa rejte yon demann. Apre akseptasyon, li ka konfime li resevwa atik la, epi anrejistre ranbousman an ak yon montan ak yon referans.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/returns/[returnId]/review/route.ts",
+      "keywords": [
+        "retou",
+        "administrasyon",
+        "resevwa",
+        "ranbousman"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "en",
+      "title": "Administrative return workflow",
+      "content": "The administration can approve or reject a request. After approval, it can confirm receipt of the returned item and then record a refund with an amount and reference.",
+      "sourceLabel": "Verified code source: apps/web/app/api/returns/[returnId]/review/route.ts",
+      "keywords": [
+        "return",
+        "administration",
+        "receipt",
+        "refund"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "retours",
+      "language": "es",
+      "title": "Proceso administrativo de devolución",
+      "content": "La administración puede aprobar o rechazar una solicitud. Después de aprobarla, puede confirmar la recepción del artículo y registrar el reembolso con un importe y una referencia.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/returns/[returnId]/review/route.ts",
+      "keywords": [
+        "devolución",
+        "administración",
+        "recepción",
+        "reembolso"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "fr",
+      "title": "Règles de publication dans la communauté",
+      "content": "Un membre connecté peut publier un message dans la communauté. Le texte d’une publication est limité à 3 000 caractères.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "communauté",
+        "publication",
+        "membre",
+        "limite de texte"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "ht",
+      "title": "Règ pou pibliye nan kominote a",
+      "content": "Yon manm ki konekte ka pibliye yon mesaj nan kominote a. Tèks yon piblikasyon limite a 3 000 karaktè.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "kominote",
+        "piblikasyon",
+        "manm",
+        "limit tèks"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "en",
+      "title": "Community posting rules",
+      "content": "A signed-in member can publish a community post. The text of a post is limited to 3,000 characters.",
+      "sourceLabel": "Verified code source: apps/web/app/api/community/route.ts",
+      "keywords": [
+        "community",
+        "post",
+        "member",
+        "text limit"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "es",
+      "title": "Reglas para publicar en la comunidad",
+      "content": "Un miembro conectado puede publicar un mensaje en la comunidad. El texto de una publicación está limitado a 3.000 caracteres.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/community/route.ts",
+      "keywords": [
+        "comunidad",
+        "publicación",
+        "miembro",
+        "límite de texto"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "chat",
+      "language": "fr",
+      "title": "Messagerie avec une boutique",
+      "content": "Un acheteur connecté peut ouvrir une conversation avec le propriétaire d’une boutique approuvée. Il ne peut pas démarrer cette conversation avec sa propre boutique.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/chat/route.ts",
+      "keywords": [
+        "messagerie",
+        "boutique",
+        "conversation",
+        "acheteur"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "chat",
+      "language": "ht",
+      "title": "Mesaj ak yon boutik",
+      "content": "Yon achtè ki konekte ka kòmanse yon konvèsasyon ak pwopriyetè yon boutik ki apwouve. Li pa ka kòmanse konvèsasyon an ak pwòp boutik pa li.",
+      "sourceLabel": "Sous kòd verifye : apps/web/app/api/chat/route.ts",
+      "keywords": [
+        "mesaj",
+        "boutik",
+        "konvèsasyon",
+        "achtè"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "chat",
+      "language": "en",
+      "title": "Messaging a store",
+      "content": "A signed-in buyer can start a conversation with the owner of an approved store. The buyer cannot start this conversation with their own store.",
+      "sourceLabel": "Verified code source: apps/web/app/api/chat/route.ts",
+      "keywords": [
+        "messaging",
+        "store",
+        "conversation",
+        "buyer"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "chat",
+      "language": "es",
+      "title": "Mensajería con una tienda",
+      "content": "Un comprador conectado puede iniciar una conversación con el propietario de una tienda aprobada. No puede iniciar esa conversación con su propia tienda.",
+      "sourceLabel": "Fuente de código verificada: apps/web/app/api/chat/route.ts",
+      "keywords": [
+        "mensajería",
+        "tienda",
+        "conversación",
+        "comprador"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "fr",
+      "title": "Confidentialité lors de l’utilisation de l’assistant IA",
+      "content": "Les utilisateurs ne doivent pas envoyer de mots de passe, de codes secrets ou de données bancaires à l’assistant. Les messages sont transmis au fournisseur IA configuré pour générer les réponses.",
+      "sourceLabel": "Code source vérifié : interface SYNORA Mart et apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "IA",
+        "confidentialité",
+        "mot de passe",
+        "données bancaires"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "ht",
+      "title": "Pwoteksyon enfòmasyon lè w ap itilize asistan IA a",
+      "content": "Itilizatè yo pa dwe voye modpas, kòd sekrè oswa enfòmasyon bankè bay asistan an. Mesaj yo transmèt bay founisè IA ki konfigire a pou li jenere repons yo.",
+      "sourceLabel": "Sous kòd verifye : entèfas SYNORA Mart ak apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "IA",
+        "konfidansyalite",
+        "modpas",
+        "enfòmasyon bankè"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "en",
+      "title": "Privacy when using the AI assistant",
+      "content": "Users should not send passwords, secret codes, or banking data to the assistant. Messages are sent to the configured AI provider to generate responses.",
+      "sourceLabel": "Verified code source: SYNORA Mart interface and apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "AI",
+        "privacy",
+        "password",
+        "banking data"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "es",
+      "title": "Privacidad al utilizar el asistente de IA",
+      "content": "Los usuarios no deben enviar contraseñas, códigos secretos ni datos bancarios al asistente. Los mensajes se transmiten al proveedor de IA configurado para generar las respuestas.",
+      "sourceLabel": "Fuente de código verificada: interfaz de SYNORA Mart y apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "IA",
+        "privacidad",
+        "contraseña",
+        "datos bancarios"
+      ],
+      "status": "draft"
+    }
+  ]
+}
