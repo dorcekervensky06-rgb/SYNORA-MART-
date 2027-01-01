@@ -27,10 +27,12 @@ export async function POST(req:Request){
     const created=await sql`INSERT INTO public.ai_conversations(profile_id,title) VALUES(${p[0].id},${message.slice(0,80)}) RETURNING id`;
     conversationId=String(created[0].id);
   }
-  const [history,catalog,knowledge]=await Promise.all([
+  const [history,catalog,knowledge,myOrders,sellerOrders]=await Promise.all([
     sql`SELECT role,body FROM public.ai_messages WHERE conversation_id=${conversationId} ORDER BY created_at DESC LIMIT 12`,
     sql`SELECT pr.title,pr.price_gdes,s.name AS store_name,s.city FROM public.products pr JOIN public.stores s ON s.id=pr.store_id WHERE pr.status='published'::public.product_status AND s.status='approved'::public.store_status ORDER BY pr.created_at DESC LIMIT 25`,
-    sql`SELECT category,language,title,content,keywords FROM public.ai_knowledge_entries WHERE status='published' AND search_vector @@ plainto_tsquery('simple',${message}) ORDER BY ts_rank_cd(search_vector,plainto_tsquery('simple',${message})) DESC LIMIT 8`
+    sql`SELECT category,language,title,content,keywords FROM public.ai_knowledge_entries WHERE status='published' AND search_vector @@ plainto_tsquery('simple',${message}) ORDER BY ts_rank_cd(search_vector,plainto_tsquery('simple',${message})) DESC LIMIT 8`,
+    sql`SELECT o.order_number,o.status,o.total_gdes,o.created_at,s.name AS store_name,pay.status AS payment_status,pay.method AS payment_method FROM public.orders o JOIN public.stores s ON s.id=o.store_id LEFT JOIN LATERAL (SELECT status,method FROM public.payments WHERE order_id=o.id ORDER BY created_at DESC LIMIT 1) pay ON true WHERE o.buyer_profile_id=${p[0].id} ORDER BY o.created_at DESC LIMIT 10`,
+    sql`SELECT o.order_number,o.status,o.total_gdes,o.created_at,s.name AS store_name FROM public.orders o JOIN public.stores s ON s.id=o.store_id WHERE s.owner_profile_id=${p[0].id} ORDER BY o.created_at DESC LIMIT 10`
   ]);
   const contents=[...history.reverse().map((m)=>({role:m.role==="assistant"?"model":"user",parts:[{text:String(m.body)}]})),{role:"user",parts:[{text:message}]}];
   const catalogContext=catalog.map(x=>String(x.title)+" — "+String(x.price_gdes)+" GDS — "+String(x.store_name)+" ("+String(x.city)+")").join("\n");
