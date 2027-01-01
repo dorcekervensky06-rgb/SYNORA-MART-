@@ -14,13 +14,13 @@ export default async function SellerRegistrationPage({ searchParams }: Props) {
   if (!process.env.DATABASE_URL) redirect("/account");
 
   const sql = neon(process.env.DATABASE_URL);
-  const profile = await sql\`
+  const profile = await sql`
     SELECT p.id, p.email, a.status, a.admin_note
     FROM public.profiles p
     LEFT JOIN public.seller_applications a ON a.profile_id = p.id
-    WHERE p.auth_user_id = \${data.user.id}
+    WHERE p.auth_user_id = ${data.user.id}
     LIMIT 1
-  \`;
+  `;
   if (!profile[0]) redirect("/account");
 
   const submitted = params.submitted === "1" || ["pending", "approved"].includes(String(profile[0].status ?? ""));
