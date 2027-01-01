@@ -17,13 +17,27 @@ CREATE TABLE IF NOT EXISTS public.ai_knowledge_entries (
   reviewed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  search_vector tsvector GENERATED ALWAYS AS (
-    setweight(to_tsvector('simple'::regconfig, coalesce(title,'')), 'A') ||
-    setweight(to_tsvector('simple'::regconfig, coalesce(array_to_string(keywords,' '),'')), 'A') ||
-    setweight(to_tsvector('simple'::regconfig, coalesce(category,'')), 'B') ||
-    setweight(to_tsvector('simple'::regconfig, coalesce(content,'')), 'C')
-  ) STORED
+  search_vector tsvector NOT NULL DEFAULT ''::tsvector
 );
+
+CREATE OR REPLACE FUNCTION public.ai_knowledge_entries_search_vector_update()
+RETURNS trigger LANGUAGE plpgsql AS $
+BEGIN
+  NEW.search_vector :=
+    setweight(to_tsvector('simple'::regconfig, coalesce(NEW.title,'')), 'A') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(array_to_string(NEW.keywords,' '),'')), 'A') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(NEW.category,'')), 'B') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(NEW.content,'')), 'C');
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS ai_knowledge_entries_search_vector_trigger ON public.ai_knowledge_entries;
+CREATE TRIGGER ai_knowledge_entries_search_vector_trigger
+BEFORE INSERT OR UPDATE OF category, language, title, content, keywords
+ON public.ai_knowledge_entries
+FOR EACH ROW EXECUTE FUNCTION public.ai_knowledge_entries_search_vector_update();
 
 CREATE INDEX IF NOT EXISTS ai_knowledge_search_idx
   ON public.ai_knowledge_entries USING GIN(search_vector);
