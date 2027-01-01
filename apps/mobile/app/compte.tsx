@@ -12,6 +12,7 @@ export default function AccountScreen() {
     {loading?<ActivityIndicator color="#0284c7"/>:user?<><Text style={styles.name}>{user.name}</Text><Text style={styles.muted}>{user.email}</Text>
       <Link href="/boutique" style={styles.link}>Continuer mes achats</Link>
       <Link href="/panier" style={styles.link}>Mon panier</Link>
+      <Link href="/commandes" style={styles.link}>Mes commandes</Link>
       <Pressable style={styles.secondary} onPress={logout}><Text style={styles.secondaryText}>Se déconnecter</Text></Pressable>
     </>:<><Text style={styles.muted}>Connectez-vous pour gérer votre panier et vos commandes.</Text><Link href="/connexion" style={styles.link}>Se connecter</Link><Link href="/inscription" style={styles.link}>Créer un compte</Link></>}
   </View></SafeAreaView>;
