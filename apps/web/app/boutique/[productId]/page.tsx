@@ -38,7 +38,7 @@ export default async function ProductDetailPage({ params }: Props) {
           <p className="detail-price">{Number(products[0].price_gdes).toLocaleString("fr-FR")} GDS</p>
           <p className="muted">Vendeur : {String(products[0].seller_code)} · {String(products[0].city)}</p>
           <p className="detail-description">{String(products[0].description ?? "Aucune description disponible.")}</p>
-          <p><Link href={`/espace-services?storeId=${String(products[0].store_id)}`}>Contacter le vendeur</Link></p>
+          <p><Link href={`/espace-services?storeId=${String(products[0].store_id)}`}>Discuter avec le vendeur / la vendeuse</Link></p>
           <form action={addProductToCart} className="auth-form">
             <input type="hidden" name="productId" value={productId} />
             <label>Variante
