@@ -28,7 +28,7 @@ export async function GET() {
                'quantity', oi.quantity,
                'unit_price_gdes', oi.unit_price_gdes,
                'line_total_gdes', oi.line_total_gdes
-             ) ORDER BY oi.created_at)
+             ) ORDER BY oi.id)
              FROM public.order_items oi WHERE oi.order_id = o.id
            ), '[]'::json) AS items
     FROM public.orders o
