@@ -4,6 +4,25 @@ import {auth} from "@/lib/auth/server";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
+export async function GET(req:Request){
+  const {data}=await auth.getSession();
+  if(!data?.user||!process.env.DATABASE_URL)return NextResponse.json({error:"Connexion requise."},{status:401});
+  const sql=neon(process.env.DATABASE_URL);
+  const profiles=await sql`SELECT id FROM public.profiles WHERE auth_user_id=${data.user.id} LIMIT 1`;
+  if(!profiles[0])return NextResponse.json({error:"Profil introuvable."},{status:404});
+  const profileId=profiles[0].id;
+  const conversationId=new URL(req.url).searchParams.get("conversationId");
+  if(conversationId){
+    if(!/^[0-9a-f-]{36}$/i.test(conversationId))return NextResponse.json({error:"Identifiant de conversation invalide."},{status:400});
+    const owned=await sql`SELECT id,title,created_at,updated_at FROM public.ai_conversations WHERE id=${conversationId} AND profile_id=${profileId} LIMIT 1`;
+    if(!owned[0])return NextResponse.json({error:"Conversation non autorisée."},{status:403});
+    const messages=await sql`SELECT id,role,body,created_at FROM public.ai_messages WHERE conversation_id=${conversationId} ORDER BY created_at ASC LIMIT 200`;
+    return NextResponse.json({conversation:owned[0],messages});
+  }
+  const conversations=await sql`SELECT id,title,created_at,updated_at FROM public.ai_conversations WHERE profile_id=${profileId} ORDER BY updated_at DESC LIMIT 50`;
+  return NextResponse.json({conversations});
+}
+
 export async function POST(req:Request){
   const {data}=await auth.getSession();
   if(!data?.user||!process.env.DATABASE_URL)return NextResponse.json({error:"Connectez-vous pour utiliser l'assistant SYNORA Mart."},{status:401});
