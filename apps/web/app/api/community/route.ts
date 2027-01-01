@@ -37,11 +37,15 @@ export async function POST(req:Request){
   const commentId=String(b.commentId||"");
   if(action==="post"){
     if(body.length<1||body.length>3000)return NextResponse.json({error:"Publication invalide."},{status:400});
+    const recent=await c.sql`SELECT count(*)::int AS total FROM public.community_posts WHERE author_profile_id=${c.id} AND created_at>now()-interval '10 minutes'`;
+    if(Number(recent[0]?.total||0)>=5)return NextResponse.json({error:"Limite de publications atteinte. Réessayez plus tard."},{status:429});
     const rows=await c.sql`INSERT INTO public.community_posts(author_profile_id,body) VALUES(${c.id},${body}) RETURNING id`;
     return NextResponse.json({postId:rows[0].id},{status:201});
   }
   if(action==="comment"){
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId)||body.length<1||body.length>1500)return NextResponse.json({error:"Commentaire invalide."},{status:400});
+    const recent=await c.sql`SELECT count(*)::int AS total FROM public.community_comments WHERE author_profile_id=${c.id} AND created_at>now()-interval '1 minute'`;
+    if(Number(recent[0]?.total||0)>=10)return NextResponse.json({error:"Limite de commentaires atteinte. Réessayez dans une minute."},{status:429});
     const rows=await c.sql`INSERT INTO public.community_comments(post_id,author_profile_id,body) SELECT ${postId},${c.id},${body} WHERE EXISTS(SELECT 1 FROM public.community_posts WHERE id=${postId} AND status='published') RETURNING id`;
     if(!rows[0])return NextResponse.json({error:"Publication introuvable."},{status:404});
     return NextResponse.json({commentId:rows[0].id},{status:201});
@@ -56,6 +60,8 @@ export async function POST(req:Request){
   if(action==="report"){
     const reason=String(b.reason||"Contenu à examiner par la modération.").trim().slice(0,1000);
     if(Boolean(postId)===Boolean(commentId))return NextResponse.json({error:"Un seul contenu doit être signalé."},{status:400});
+    const recent=await c.sql`SELECT count(*)::int AS total FROM public.community_reports WHERE reported_by=${c.id} AND created_at>now()-interval '1 hour'`;
+    if(Number(recent[0]?.total||0)>=5)return NextResponse.json({error:"Limite de signalements atteinte. Réessayez plus tard."},{status:429});
     if(postId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId)||commentId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(commentId))return NextResponse.json({error:"Contenu invalide."},{status:400});
     const rows=postId
       ?await c.sql`INSERT INTO public.community_reports(post_id,reported_by,reason) SELECT ${postId},${c.id},${reason} WHERE EXISTS(SELECT 1 FROM public.community_posts WHERE id=${postId}) RETURNING id`
