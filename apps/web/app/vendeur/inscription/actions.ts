@@ -37,13 +37,13 @@ export async function submitSellerApplication(formData: FormData) {
   `;
   if (!profiles[0]?.id || !profiles[0]?.email) redirect("/vendeur/inscription?error=profile");
   const profileId = String(profiles[0].id);
-  const existingStore = await sql`
+  const existingApprovedStore = await sql`
     SELECT id FROM public.stores
     WHERE owner_profile_id = ${profileId}
-      AND status IN ('pending'::public.store_status, 'approved'::public.store_status)
+      AND status = 'approved'::public.store_status
     LIMIT 1
   `;
-  if (existingStore[0]) redirect("/account");
+  if (existingApprovedStore[0]) redirect("/account");
   const existing = await sql`
     SELECT status FROM public.seller_applications
     WHERE profile_id = ${profileId}
