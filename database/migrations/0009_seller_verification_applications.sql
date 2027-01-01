@@ -27,3 +27,32 @@ CREATE INDEX IF NOT EXISTS seller_applications_status_created_idx
 ALTER TABLE public.seller_applications ENABLE ROW LEVEL SECURITY;
 
 COMMIT;
+
+
+-- Prefer the legal first name from the verified application when assigning a seller code.
+CREATE OR REPLACE FUNCTION public.assign_store_seller_code()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  seller_name text;
+  prefix text;
+BEGIN
+  IF NEW.seller_code IS NOT NULL AND length(trim(NEW.seller_code)) > 0 THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT COALESCE(
+    (SELECT a.legal_first_name FROM public.seller_applications a WHERE a.profile_id = NEW.owner_profile_id LIMIT 1),
+    (SELECT p.full_name FROM public.profiles p WHERE p.id = NEW.owner_profile_id)
+  ) INTO seller_name;
+
+  prefix := upper(left(regexp_replace(trim(COALESCE(seller_name, '')), '[^A-Za-z]', '', 'g'), 2));
+  IF prefix !~ '^[A-Z]{2}$' THEN
+    prefix := 'SM';
+  END IF;
+
+  NEW.seller_code := prefix || nextval('public.seller_code_sequence')::text;
+  RETURN NEW;
+END;
+$$;
