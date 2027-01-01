@@ -18,10 +18,10 @@ CREATE TABLE IF NOT EXISTS public.ai_knowledge_entries (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   search_vector tsvector GENERATED ALWAYS AS (
-    setweight(to_tsvector('simple', coalesce(title,'')), 'A') ||
-    setweight(to_tsvector('simple', coalesce(array_to_string(keywords,' '),'')), 'A') ||
-    setweight(to_tsvector('simple', coalesce(category,'')), 'B') ||
-    setweight(to_tsvector('simple', coalesce(content,'')), 'C')
+    setweight(to_tsvector('simple'::regconfig, coalesce(title,'')), 'A') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(array_to_string(keywords,' '),'')), 'A') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(category,'')), 'B') ||
+    setweight(to_tsvector('simple'::regconfig, coalesce(content,'')), 'C')
   ) STORED
 );
 
