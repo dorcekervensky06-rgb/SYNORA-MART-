@@ -15,9 +15,10 @@ export default async function SellerRegistrationPage({ searchParams }: Props) {
 
   const sql = neon(process.env.DATABASE_URL);
   const profile = await sql`
-    SELECT p.id, p.email, a.status, a.admin_note
+    SELECT p.id, p.email, a.status, a.admin_note, s.seller_code
     FROM public.profiles p
     LEFT JOIN public.seller_applications a ON a.profile_id = p.id
+    LEFT JOIN public.stores s ON s.owner_profile_id = p.id AND s.status = 'approved'::public.store_status
     WHERE p.auth_user_id = ${data.user.id}
     LIMIT 1
   `;
@@ -31,8 +32,9 @@ export default async function SellerRegistrationPage({ searchParams }: Props) {
         <p className="eyebrow">ESPACE VENDEUR</p>
         <h1>Devenir vendeur</h1>
         {submitted ? <div className="account-details">
-          <h2>Demande en cours</h2>
-          <p>Votre demande a été envoyée. L'équipe SYNORA Mart doit vérifier vos informations et votre pièce d'identité avant d'autoriser la vente.</p>
+          <h2>{profile[0].status === "approved" ? "Demande approuvée" : "Demande en cours"}</h2>
+          <p>{profile[0].status === "approved" ? "Votre boutique est validée. Vous pouvez maintenant accéder à votre espace vendeur." : "Votre demande a été envoyée. L'équipe SYNORA Mart doit vérifier vos informations et votre pièce d'identité avant d'autoriser la vente."}</p>
+          {profile[0].seller_code ? <p><strong>Votre code vendeur :</strong> {String(profile[0].seller_code)}</p> : null}
           <p><strong>Adresse e-mail :</strong> {String(profile[0].email ?? data.user.email ?? "")}</p>
           <p><strong>Statut :</strong> {String(profile[0].status ?? "pending")}</p>
           {profile[0].admin_note ? <p><strong>Note de l'administration :</strong> {String(profile[0].admin_note)}</p> : null}
