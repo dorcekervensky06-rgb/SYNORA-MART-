@@ -19,7 +19,7 @@ export async function GET(req:Request){
   const postId=url.searchParams.get("postId")||"";
   if(postId){
     if(!/^[0-9a-f-]{36}$/i.test(postId))return NextResponse.json({error:"Publication invalide."},{status:400});
-    const comments=await c.sql`SELECT cc.id,cc.body,cc.created_at,p.full_name FROM public.community_comments cc JOIN public.profiles p ON p.id=cc.author_profile_id WHERE cc.post_id=${postId} AND cc.status='published' ORDER BY cc.created_at ASC LIMIT 200`;
+    const comments=await c.sql`SELECT cc.id,cc.body,cc.created_at,p.full_name FROM public.community_comments cc JOIN public.profiles p ON p.id=cc.author_profile_id WHERE cc.post_id=${postId} AND cc.status='published' AND EXISTS(SELECT 1 FROM public.community_posts cp WHERE cp.id=cc.post_id AND cp.status='published') ORDER BY cc.created_at ASC LIMIT 200`;
     return NextResponse.json({comments});
   }
   const posts=await c.sql`SELECT cp.id,cp.body,cp.created_at,p.full_name AS author_name,(SELECT count(*) FROM public.community_comments cc WHERE cc.post_id=cp.id AND cc.status='published') AS comment_count,(SELECT count(*) FROM public.community_reactions cr WHERE cr.post_id=cp.id) AS reaction_count,EXISTS(SELECT 1 FROM public.community_reactions cr WHERE cr.post_id=cp.id AND cr.profile_id=${c.id}) AS reacted FROM public.community_posts cp JOIN public.profiles p ON p.id=cp.author_profile_id WHERE cp.status='published' ORDER BY cp.created_at DESC LIMIT 100`;
