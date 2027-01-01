@@ -35,17 +35,23 @@
 - [x] Espace vendeur pour accepter, préparer et expédier les commandes.
 - [x] Rapport obligatoire après livraison avec montant encaissé, notes, date et preuve privée (photo/PDF).
 - [x] Validation administrative du rapport après confirmation de réception par le client.
-- [ ] Notifications automatiques, suivi détaillé et gestion des retours/réclamations.
+- [x] API de demandes de retour, contrôle de propriété/éligibilité, examen administratif et enregistrement manuel des remboursements.
+- [x] API de signalement, masquage et retrait du contenu communautaire par l’administration.
+- [ ] Notifications automatiques et suivi détaillé.
 - [ ] Paiement à la livraison et preuve MonCash/NatCash.
-- [ ] Grand livre des commissions et rapprochement des paiements vendeurs.
-- [ ] Messagerie privée, notifications et évaluations après achat.
+- [x] Écriture initiale du grand livre des commissions à la création de commande.
+- [ ] Rapprochement et règlements périodiques des paiements vendeurs.
+- [x] API et interface de messagerie privée client-vendeur avec contrôle des membres de conversation.
+- [ ] Notifications automatiques et évaluations après achat.
 
 ## Phase 3 — Outils vendeurs et administration
 - [ ] Tableau de bord vendeur, factures et exports.
 - [ ] Rapports de livraison, réclamations et retours.
 - [x] Première page d'administration privée pour invitations et approbation des vendeurs, avec journal d'audit.
 - [ ] Étendre le panneau d'administration aux commandes, paiements, commissions et modération.
-- [ ] Grossiste, coupons, promotions et SYNORA Boost.
+- [x] SYNORA Grossiste : catalogue, paliers tarifaires, demandes de devis et réponse vendeur.
+- [x] SYNORA Boost : demandes de campagnes, dépôt privé de preuve et activation après validation administrative.
+- [ ] Coupons et conversion complète d’un devis grossiste en commande.
 
 ## Phase 4 — Validation et publication
 - [x] Ajouter un workflow CI GitHub (vérification TypeScript et build Web).
