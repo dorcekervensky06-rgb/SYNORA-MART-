@@ -7,7 +7,7 @@ export async function PATCH(req:Request,{params}:C){
  const {data}=await auth.getSession();if(!data?.user||!process.env.DATABASE_URL)return NextResponse.json({error:"Connexion requise."},{status:401});
  let b:{decision?:string;note?:string;refundAmount?:number;reference?:string};try{b=await req.json()}catch{return NextResponse.json({error:"Requête invalide."},{status:400})}
  const {returnId}=await params;const decision=String(b.decision||"");const note=String(b.note||"").trim();const amount=Number(b.refundAmount);
- if(!/^[0-9a-f-]{36}$/i.test(returnId)||!["approve","reject","received","refunded"].includes(decision)||note.length>1000||(decision==="refunded"&&(!Number.isFinite(amount)||amount<0)))return NextResponse.json({error:"Décision invalide."},{status:400});
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(returnId)||!["approve","reject","received","refunded"].includes(decision)||note.length>1000||(decision==="refunded"&&(!Number.isFinite(amount)||amount<0)))return NextResponse.json({error:"Décision invalide."},{status:400});
  const sql=neon(process.env.DATABASE_URL);const admins=await sql`SELECT p.id FROM public.profiles p JOIN public.user_roles r ON r.profile_id=p.id AND r.role='administrator'::public.account_role WHERE p.auth_user_id=${data.user.id} LIMIT 1`;
  if(!admins[0])return NextResponse.json({error:"Accès réservé à l'administration."},{status:403});
  const status=decision==="approve"?"approved":decision==="reject"?"rejected":decision==="received"?"received":"refunded";
