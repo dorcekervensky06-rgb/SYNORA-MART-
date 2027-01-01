@@ -66,7 +66,6 @@ export async function submitSellerApplication(formData: FormData) {
     Body: Buffer.from(await document.arrayBuffer()),
     ContentType: document.type,
     ContentLength: document.size,
-    ServerSideEncryption: "AES256",
   }));
 
   const rows = await sql`
