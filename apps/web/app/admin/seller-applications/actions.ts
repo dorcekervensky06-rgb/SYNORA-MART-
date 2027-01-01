@@ -59,3 +59,49 @@ export async function reviewSellerApplication(formData: FormData) {
   `;
   redirect("/admin/seller-applications?updated=1");
 }
+
+
+export async function reviewNewSellerApplication(formData: FormData) {
+  const { sql, profileId: adminProfileId } = await requireAdministrator();
+  const applicationId = String(formData.get("applicationId") ?? "").trim();
+  const decision = String(formData.get("decision") ?? "").trim();
+  const adminNote = String(formData.get("adminNote") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(applicationId) || !["approve", "reject"].includes(decision) || adminNote.length > 1000) {
+    redirect("/admin/seller-applications?error=invalid");
+  }
+
+  const status = decision === "approve" ? "approved" : "rejected";
+  const rows = await sql\`
+    WITH reviewed AS (
+      UPDATE public.seller_applications
+      SET status = \${status}, reviewed_by = \${adminProfileId}, reviewed_at = now(),
+          admin_note = \${adminNote || null}, updated_at = now()
+      WHERE id = \${applicationId} AND status = 'pending'
+      RETURNING *
+    ), created_store AS (
+      INSERT INTO public.stores (owner_profile_id, name, city, product_type, description, status, approved_at)
+      SELECT profile_id, store_name, zone, product_type, description,
+             'approved'::public.store_status, now()
+      FROM reviewed
+      WHERE \${decision} = 'approve'
+      RETURNING id, owner_profile_id
+    ), granted_role AS (
+      INSERT INTO public.user_roles (profile_id, role, granted_by)
+      SELECT owner_profile_id, 'seller'::public.account_role, \${adminProfileId}
+      FROM created_store
+      ON CONFLICT (profile_id, role) DO NOTHING
+      RETURNING profile_id
+    ), logged AS (
+      INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id, metadata)
+      SELECT \${adminProfileId},
+             CASE WHEN \${decision} = 'approve' THEN 'seller_application_approved' ELSE 'seller_application_rejected' END,
+             'seller_application', reviewed.id,
+             jsonb_build_object('decision', \${decision}, 'store_id', (SELECT id FROM created_store))
+      FROM reviewed
+      RETURNING id
+    )
+    SELECT id FROM reviewed
+  \`;
+  if (!rows[0]) redirect("/admin/seller-applications?error=already-reviewed");
+  redirect("/admin/seller-applications?updated=1");
+}
