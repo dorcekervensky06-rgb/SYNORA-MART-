@@ -6,11 +6,11 @@ Construire un assistant spécialisé dans SYNORA Mart, multilingue (ht, fr, en, 
 ## Architecture
 - Gemini est le modèle de génération, pas la source de vérité.
 - Neon PostgreSQL conserve les conversations privées et les articles de connaissance.
-- La recherche plein texte PostgreSQL récupère jusqu'à 8 articles approuvés pertinents avant chaque réponse.
+- La recherche PostgreSQL combine recherche plein texte et correspondance des mots-clés, puis récupère jusqu'à 8 articles approuvés pertinents avant chaque réponse.
 - Le catalogue public récent est ajouté comme contexte séparé.
 - Les données personnelles, commandes privées, paiements et profils ne sont jamais injectés dans le contexte global.
 - L'import de connaissances est réservé aux comptes administrateurs.
-- Les lots sont limités à 100 entrées; les doublons sont détectés par empreinte SHA-256.
+- Chaque requête d'import est limitée à 100 entrées et insérée atomiquement en une opération SQL; l'interface découpe automatiquement un fichier JSON complet en lots séquentiels jusqu'à 200 000 entrées. Les doublons sont détectés par empreinte SHA-256.
 - Les nouvelles entrées sont en brouillon par défaut. La publication est réservée à une validation éditoriale explicite par un administrateur.
 
 ## Cible de 200 000 entrées
@@ -32,7 +32,8 @@ Les répartitions sont des quotas de planification, pas des contenus déjà réd
 
 ## API d'administration
 - GET /api/admin/ai-knowledge : statistiques, progression vers 200 000 et 50 dernières entrées.
-- POST /api/admin/ai-knowledge : importer 1 à 100 entrées JSON par lot. Toute nouvelle entrée est enregistrée en brouillon.
+- POST /api/admin/ai-knowledge : importer 1 à 100 entrées JSON par requête. Toute nouvelle entrée est enregistrée en brouillon.
+- L'interface accepte un fichier JSON contenant jusqu'à 200 000 entrées et le transmet automatiquement par lots de 100; une erreur indique le lot concerné et le nombre déjà importé.
 - PATCH /api/admin/ai-knowledge : publier une entrée après revue, la retirer de la publication ou l'archiver.
 - Interface réservée aux administrateurs : `/admin/ai-knowledge`.
 - Champs acceptés : category, language (ht/fr/en/es/multi), title, content, keywords, sourceLabel et sourceUrl.
