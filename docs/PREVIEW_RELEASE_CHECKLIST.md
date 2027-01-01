@@ -4,7 +4,8 @@
 
 - SYNORA Grossiste : catalogue public, paliers tarifaires vendeur, demandes de devis et réponses.
 - SYNORA Boost : demande de campagne, dépôt privé de preuve MonCash/NatCash, contrôle administratif et activation après confirmation.
-- Assistant SYNORA Mart : Gemini, historique privé par compte, contexte du catalogue public et limite d'utilisation par compte.
+- Assistant SYNORA Mart : Gemini, historique privé par compte, contexte du catalogue public et des commandes appartenant au compte connecté, recherche dans la base de connaissances approuvée.
+- Base de connaissances AI : import par lots de 100 entrées, déduplication, revue et publication administratives, objectif de capacité de 200 000 entrées.
 - Messagerie privée client-boutique.
 - Communauté : publications, réactions, commentaires, signalements et modération administrative.
 - Retours : sélection des articles éligibles, demandes, décision administrative et journalisation du remboursement déclaré.
@@ -27,7 +28,7 @@ Le bucket privé `payment-proofs` existe déjà dans le projet Neon. Les buckets
 
 ## Base de données
 
-La migration `0006_feature_completion.sql` a été exécutée avec succès sur la branche Neon isolée `mart-feature-validation`. Elle n'a pas été appliquée à la branche Neon principale. Appliquer cette migration à l'environnement Preview avant de tester les nouvelles fonctionnalités.
+Les migrations `0006_feature_completion.sql` et `0007_ai_knowledge_base.sql` ont été validées sur la branche Neon isolée `mart-feature-validation`. Elles n'ont pas été appliquées à la branche Neon principale. Appliquer les deux migrations à l'environnement Preview avant de tester les nouvelles fonctionnalités.
 
 ## Activation initiale de l'administration
 
