@@ -41,7 +41,7 @@ Les répartitions sont des quotas de planification, pas des contenus déjà réd
 
 ## Premier corpus de départ
 
-Les fichiers `docs/ai-knowledge-seed.json` et `docs/ai-knowledge-seed-02.json` contiennent respectivement 40 et 28 fiches, soit 68 fiches de départ en français, créole haïtien, anglais et espagnol. Elles décrivent uniquement des comportements vérifiés dans les routes et l'interface du dépôt. Elles sont destinées à l'import via `/admin/ai-knowledge` et restent en brouillon jusqu'à leur validation par un administrateur. Ce corpus de départ ne constitue pas une base de 200 000 entrées et ne remplace pas les futures politiques officielles, les conditions commerciales ou les guides utilisateurs validés.
+Les fichiers `docs/ai-knowledge-seed.json` et `docs/ai-knowledge-seed-02.json` contiennent respectivement 40 et 32 fiches, soit 72 fiches de départ en français, créole haïtien, anglais et espagnol. Elles décrivent uniquement des comportements vérifiés dans les routes et l'interface du dépôt. Elles sont destinées à l'import via `/admin/ai-knowledge` et restent en brouillon jusqu'à leur validation par un administrateur. Ce corpus de départ ne constitue pas une base de 200 000 entrées et ne remplace pas les futures politiques officielles, les conditions commerciales ou les guides utilisateurs validés.
 
 ## Exemple d'import
 ```json
