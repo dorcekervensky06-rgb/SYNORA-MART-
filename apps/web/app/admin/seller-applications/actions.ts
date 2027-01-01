@@ -24,38 +24,23 @@ export async function reviewSellerApplication(formData: FormData) {
   const { sql, profileId: adminProfileId } = await requireAdministrator();
   const storeId = String(formData.get("storeId") ?? "").trim();
   const decision = String(formData.get("decision") ?? "").trim();
-  if (!/^[0-9a-f-]{36}$/i.test(storeId) || !["approve", "reject"].includes(decision)) {
-    redirect("/admin/seller-applications?error=invalid");
+  if (!/^[0-9a-f-]{36}$/i.test(storeId) || decision !== "reject") {
+    redirect("/admin/seller-applications?error=identity-required");
   }
 
-  const targetStatus = decision === "approve" ? "approved" : "rejected";
   const rows = await sql`
     UPDATE public.stores
-    SET status = ${targetStatus}::public.store_status,
-        approved_at = CASE WHEN ${decision} = 'approve' THEN now() ELSE NULL END
+    SET status = 'rejected'::public.store_status, approved_at = NULL
     WHERE id = ${storeId}
       AND status = 'pending'::public.store_status
-    RETURNING id, owner_profile_id
+    RETURNING id
   `;
   if (!rows[0]) redirect("/admin/seller-applications?error=already-reviewed");
 
-  if (decision === "approve") {
-    await sql`
-      INSERT INTO public.user_roles (profile_id, role, granted_by)
-      VALUES (${rows[0].owner_profile_id}, 'seller'::public.account_role, ${adminProfileId})
-      ON CONFLICT (profile_id, role) DO NOTHING
-    `;
-  }
-
   await sql`
     INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id, metadata)
-    VALUES (
-      ${adminProfileId},
-      ${decision === "approve" ? "seller_application_approved" : "seller_application_rejected"},
-      'store',
-      ${storeId},
-      jsonb_build_object('decision', ${decision})
-    )
+    VALUES (${adminProfileId}, 'legacy_seller_application_rejected', 'store', ${storeId},
+      jsonb_build_object('reason', 'identity_verification_required'))
   `;
   redirect("/admin/seller-applications?updated=1");
 }
@@ -78,17 +63,36 @@ export async function reviewNewSellerApplication(formData: FormData) {
           admin_note = ${adminNote || null}, updated_at = now()
       WHERE id = ${applicationId} AND status = 'pending'
       RETURNING *
+    ), updated_store AS (
+      UPDATE public.stores s
+      SET name = r.store_name,
+          city = r.zone,
+          product_type = r.product_type,
+          description = r.description,
+          seller_code = r.seller_code,
+          status = 'approved'::public.store_status,
+          approved_at = now()
+      FROM reviewed r
+      WHERE ${decision} = 'approve'
+        AND s.owner_profile_id = r.profile_id
+        AND s.status = 'pending'::public.store_status
+      RETURNING s.id, s.owner_profile_id
     ), created_store AS (
       INSERT INTO public.stores (owner_profile_id, name, city, product_type, description, seller_code, status, approved_at)
-      SELECT profile_id, store_name, zone, product_type, description, seller_code,
+      SELECT r.profile_id, r.store_name, r.zone, r.product_type, r.description, r.seller_code,
              'approved'::public.store_status, now()
-      FROM reviewed
+      FROM reviewed r
       WHERE ${decision} = 'approve'
+        AND NOT EXISTS (SELECT 1 FROM updated_store)
       RETURNING id, owner_profile_id
+    ), approved_store AS (
+      SELECT id, owner_profile_id FROM updated_store
+      UNION ALL
+      SELECT id, owner_profile_id FROM created_store
     ), granted_role AS (
       INSERT INTO public.user_roles (profile_id, role, granted_by)
       SELECT owner_profile_id, 'seller'::public.account_role, ${adminProfileId}
-      FROM created_store
+      FROM approved_store
       ON CONFLICT (profile_id, role) DO NOTHING
       RETURNING profile_id
     ), logged AS (
@@ -96,7 +100,7 @@ export async function reviewNewSellerApplication(formData: FormData) {
       SELECT ${adminProfileId},
              CASE WHEN ${decision} = 'approve' THEN 'seller_application_approved' ELSE 'seller_application_rejected' END,
              'seller_application', reviewed.id,
-             jsonb_build_object('decision', ${decision}, 'store_id', (SELECT id FROM created_store))
+             jsonb_build_object('decision', ${decision}, 'store_id', (SELECT id FROM approved_store))
       FROM reviewed
       RETURNING id
     )
