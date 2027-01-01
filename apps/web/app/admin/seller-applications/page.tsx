@@ -48,15 +48,11 @@ export default async function SellerApplicationsPage() {
             <p><strong>Produits :</strong> {String(item.product_type)}</p>
             {item.description ? <p>{String(item.description)}</p> : null}
             <div className="admin-actions">
-              <form action={reviewSellerApplication}>
-                <input type="hidden" name="storeId" value={String(item.id)} />
-                <input type="hidden" name="decision" value="approve" />
-                <button className="primary-button">Approuver</button>
-              </form>
+              <p className="muted">Validation suspendue : le vendeur doit d'abord déposer ses informations légales et sa pièce d'identité.</p>
               <form action={reviewSellerApplication}>
                 <input type="hidden" name="storeId" value={String(item.id)} />
                 <input type="hidden" name="decision" value="reject" />
-                <button className="secondary-button">Refuser</button>
+                <button className="secondary-button">Refuser la demande</button>
               </form>
             </div>
           </article>
