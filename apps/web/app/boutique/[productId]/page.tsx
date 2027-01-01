@@ -11,7 +11,7 @@ export default async function ProductDetailPage({ params }: Props) {
   if (!/^[0-9a-f-]{36}$/i.test(productId) || !process.env.DATABASE_URL) notFound();
   const sql = neon(process.env.DATABASE_URL);
   const products = await sql`
-    SELECT pr.id, pr.title, pr.description, pr.price_gdes, s.name AS store_name, s.city,
+    SELECT pr.id, pr.title, pr.description, pr.price_gdes, s.id AS store_id, s.name AS store_name, s.city,
            c.name_fr AS category_name
     FROM public.products pr
     JOIN public.stores s ON s.id = pr.store_id AND s.status = 'approved'::public.store_status
@@ -38,6 +38,7 @@ export default async function ProductDetailPage({ params }: Props) {
           <p className="detail-price">{Number(products[0].price_gdes).toLocaleString("fr-FR")} GDS</p>
           <p className="muted">{String(products[0].store_name)} · {String(products[0].city)}</p>
           <p className="detail-description">{String(products[0].description ?? "Aucune description disponible.")}</p>
+          <p><Link href={`/espace-services?storeId=${String(products[0].store_id)}`}>Contacter le vendeur</Link></p>
           <form action={addProductToCart} className="auth-form">
             <input type="hidden" name="productId" value={productId} />
             <label>Variante
