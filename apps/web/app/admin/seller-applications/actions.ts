@@ -76,6 +76,14 @@ export async function reviewNewSellerApplication(formData: FormData) {
       WHERE ${decision} = 'approve'
         AND s.owner_profile_id = r.profile_id
         AND s.status = 'pending'::public.store_status
+        AND s.id = (
+          SELECT pending.id
+          FROM public.stores pending
+          WHERE pending.owner_profile_id = r.profile_id
+            AND pending.status = 'pending'::public.store_status
+          ORDER BY pending.created_at ASC
+          LIMIT 1
+        )
       RETURNING s.id, s.owner_profile_id
     ), created_store AS (
       INSERT INTO public.stores (owner_profile_id, name, city, product_type, description, seller_code, status, approved_at)
