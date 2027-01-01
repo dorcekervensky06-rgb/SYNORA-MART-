@@ -16,6 +16,18 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
   try { body=await request.json(); } catch { return NextResponse.json({error:"Requête invalide."},{status:400}); }
   const key=String(body.key??"");
   if(!key.startsWith(`payments/${orderId}/`)||key.length>1024) return NextResponse.json({error:"Fichier invalide."},{status:400});
+  const sql=neon(process.env.DATABASE_URL);
+  const eligible=await sql`
+    SELECT pay.id
+    FROM public.orders o
+    JOIN public.profiles p ON p.id=o.buyer_profile_id
+    JOIN public.payments pay ON pay.order_id=o.id
+    WHERE o.id=${orderId} AND p.auth_user_id=${data.user.id}
+      AND pay.method IN ('moncash'::public.payment_method,'natcash'::public.payment_method)
+      AND pay.status IN ('pending'::public.payment_status,'rejected'::public.payment_status)
+    LIMIT 1
+  `;
+  if(!eligible[0]) return NextResponse.json({error:"Cette commande ne permet pas de déposer une preuve."},{status:403});
   const endpoint=process.env.AWS_ENDPOINT_URL_S3,region=process.env.AWS_REGION;
   const accessKeyId=process.env.AWS_ACCESS_KEY_ID,secretAccessKey=process.env.AWS_SECRET_ACCESS_KEY;
   if(!endpoint||!region||!accessKeyId||!secretAccessKey) return NextResponse.json({error:"Stockage non configuré."},{status:503});
@@ -26,7 +38,6 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
   if(!head.ContentType||!allowed.has(head.ContentType)||!head.ContentLength||head.ContentLength>5*1024*1024){
     return NextResponse.json({error:"Fichier invalide ou supérieur à 5 Mo."},{status:413});
   }
-  const sql=neon(process.env.DATABASE_URL);
   const rows=await sql`
     WITH eligible AS (
       SELECT pay.id AS payment_id, p.id AS profile_id
