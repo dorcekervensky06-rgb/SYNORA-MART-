@@ -11,7 +11,7 @@ export async function GET(_request: Request, context: { params: Promise<{ produc
   }
   const sql = neon(process.env.DATABASE_URL);
   const products = await sql`
-    SELECT pr.id, pr.title, pr.description, pr.price_gdes, s.name AS store_name,
+    SELECT pr.id, pr.title, pr.description, pr.price_gdes, s.seller_code,
            s.city, c.name_fr AS category_name
     FROM public.products pr
     JOIN public.stores s ON s.id = pr.store_id AND s.status = 'approved'::public.store_status
