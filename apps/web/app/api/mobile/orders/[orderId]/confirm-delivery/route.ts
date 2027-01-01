@@ -13,7 +13,7 @@ export async function POST(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
   }
   const { orderId } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(orderId)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
     return NextResponse.json({ error: "Commande invalide." }, { status: 400 });
   }
   const sql = neon(process.env.DATABASE_URL);
