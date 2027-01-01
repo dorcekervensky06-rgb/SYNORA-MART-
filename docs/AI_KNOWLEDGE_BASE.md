@@ -31,13 +31,12 @@ Répartition indicative à adapter aux sources disponibles:
 Les répartitions sont des quotas de planification, pas des contenus déjà rédigés ni des chiffres d'importation.
 
 ## API d'administration
-- GET /api/admin/ai-knowledge : statistiques et 50 dernières entrées.
-- POST /api/admin/ai-knowledge : importer 1 à 100 entrées JSON par lot; toutes les nouvelles entrées sont enregistrées en brouillon.
+- GET /api/admin/ai-knowledge : statistiques, progression vers 200 000 et 50 dernières entrées.
+- POST /api/admin/ai-knowledge : importer 1 à 100 entrées JSON par lot. Toute nouvelle entrée est enregistrée en brouillon.
 - PATCH /api/admin/ai-knowledge : publier une entrée après revue, la retirer de la publication ou l'archiver.
-- Interface d'administration : `/admin/ai-knowledge`.
-- POST /api/admin/ai-knowledge : importer 1 à 100 entrées JSON par lot.
-- Chaque entrée accepte category, language (ht/fr/en/es/multi), title, content, keywords, sourceLabel, sourceUrl et status.
-- status vaut draft par défaut; seuls les articles explicitement validés par l'administrateur peuvent être publiés.
+- Interface réservée aux administrateurs : `/admin/ai-knowledge`.
+- Champs acceptés : category, language (ht/fr/en/es/multi), title, content, keywords, sourceLabel et sourceUrl.
+- Les doublons sont filtrés par empreinte SHA-256; les entrées non documentées ou sans source ne doivent pas être importées.
 
 ## Exemple d'import
 ```json
