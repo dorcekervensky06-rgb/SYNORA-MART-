@@ -22,7 +22,7 @@ export async function GET(){
     c.sql`SELECT id,category,language,title,source_label,status,created_at FROM public.ai_knowledge_entries ORDER BY created_at DESC LIMIT 50`
   ]);
   const count=Number(total[0]?.total||0);
-  return NextResponse.json({total:count,categories:total[0]?.categories||0,languages:total[0]?.languages||0,byStatus:rows,latest,target:200000,remaining:Math.max(0,200000-count),batches:{maxEntries:100}});
+  return NextResponse.json({total:count,categories:total[0]?.categories||0,languages:total[0]?.languages||0,byStatus:rows,latest,batches:{maxEntries:100}});
 }
 
 export async function POST(req:Request){
@@ -55,7 +55,7 @@ export async function POST(req:Request){
   const batch=await c.sql`INSERT INTO public.ai_knowledge_import_batches(imported_by,source_label,submitted_count,inserted_count,duplicate_count) VALUES(${c.profileId},${defaultSource},${validated.length},${inserted},${duplicates}) RETURNING id`;
   const count=await c.sql`SELECT count(*)::int AS total FROM public.ai_knowledge_entries`;
   const total=Number(count[0]?.total||0);
-  return NextResponse.json({batchId:batch[0].id,submitted:validated.length,inserted,duplicates,total,remainingToTarget:Math.max(0,200000-total)},{status:201});
+  return NextResponse.json({batchId:batch[0].id,submitted:validated.length,inserted,duplicates,total},{status:201});
 }
 
 export async function PATCH(req:Request){
