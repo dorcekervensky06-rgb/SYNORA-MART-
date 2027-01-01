@@ -30,18 +30,18 @@ export async function submitSellerApplication(formData: FormData) {
   }
 
   const sql = neon(process.env.DATABASE_URL);
-  const profiles = await sql\`
+  const profiles = await sql`
     SELECT id, email FROM public.profiles
-    WHERE auth_user_id = \${data.user.id}
+    WHERE auth_user_id = ${data.user.id}
     LIMIT 1
-  \`;
+  `;
   if (!profiles[0]?.id || !profiles[0]?.email) redirect("/vendeur/inscription?error=profile");
   const profileId = String(profiles[0].id);
-  const existing = await sql\`
+  const existing = await sql`
     SELECT status FROM public.seller_applications
-    WHERE profile_id = \${profileId}
+    WHERE profile_id = ${profileId}
     LIMIT 1
-  \`;
+  `;
   if (existing[0] && existing[0].status !== "rejected") {
     redirect("/vendeur/inscription?submitted=1");
   }
@@ -55,7 +55,7 @@ export async function submitSellerApplication(formData: FormData) {
   }
 
   const extension = document.type === "image/jpeg" ? "jpg" : document.type === "image/png" ? "png" : "pdf";
-  const key = \`seller-verification/\${profileId}/\${randomUUID()}.\${extension}\`;
+  const key = `seller-verification/${profileId}/${randomUUID()}.${extension}`;
   const s3 = new S3Client({
     region, endpoint, forcePathStyle: true,
     credentials: { accessKeyId, secretAccessKey },
@@ -69,13 +69,13 @@ export async function submitSellerApplication(formData: FormData) {
     ServerSideEncryption: "AES256",
   }));
 
-  const rows = await sql\`
+  const rows = await sql`
     INSERT INTO public.seller_applications
       (profile_id, legal_first_name, legal_last_name, email, phone, identity_document_key,
        store_name, zone, product_type, description, status, reviewed_by, reviewed_at, admin_note, updated_at)
     VALUES
-      (\${profileId}, \${firstName}, \${lastName}, \${String(profiles[0].email).toLowerCase()}, \${phone}, \${key},
-       \${storeName}, \${zone}, \${productType}, \${description || null}, 'pending', NULL, NULL, NULL, now())
+      (${profileId}, ${firstName}, ${lastName}, ${String(profiles[0].email).toLowerCase()}, ${phone}, ${key},
+       ${storeName}, ${zone}, ${productType}, ${description || null}, 'pending', NULL, NULL, NULL, now())
     ON CONFLICT (profile_id) DO UPDATE SET
       legal_first_name = EXCLUDED.legal_first_name,
       legal_last_name = EXCLUDED.legal_last_name,
@@ -93,13 +93,13 @@ export async function submitSellerApplication(formData: FormData) {
       updated_at = now()
     WHERE public.seller_applications.status = 'rejected'
     RETURNING id
-  \`;
+  `;
   if (!rows[0]) redirect("/vendeur/inscription?submitted=1");
 
-  await sql\`
+  await sql`
     INSERT INTO public.audit_logs (actor_profile_id, action, entity_type, entity_id, metadata)
-    VALUES (\${profileId}, 'seller_application_submitted', 'seller_application', \${rows[0].id},
-      jsonb_build_object('store_name', \${storeName}, 'zone', \${zone}))
-  \`;
+    VALUES (${profileId}, 'seller_application_submitted', 'seller_application', ${rows[0].id},
+      jsonb_build_object('store_name', ${storeName}, 'zone', ${zone}))
+  `;
   redirect("/vendeur/inscription?submitted=1");
 }
