@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, context: { params: Promise<{ productId: string }> }) {
   const { productId } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(productId) || !process.env.DATABASE_URL) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId) || !process.env.DATABASE_URL) {
     return NextResponse.json({ error: "Produit introuvable." }, { status: 404 });
   }
   const sql = neon(process.env.DATABASE_URL);
