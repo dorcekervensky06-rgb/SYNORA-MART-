@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
+import { hasExpectedFileSignature } from "@/lib/storage/file-signature";
 
 export const runtime = "nodejs";
 const BUCKET = "payment-proofs";
@@ -40,6 +41,9 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
   catch{return NextResponse.json({error:"Preuve téléversée introuvable."},{status:400});}
   if(!head.ContentType||!allowed.has(head.ContentType)||head.ContentLength==null||head.ContentLength!==fileSize||head.ContentLength>MAX_FILE_SIZE){
     return NextResponse.json({error:"Fichier invalide ou taille différente de celle annoncée."},{status:413});
+  }
+  if (!await hasExpectedFileSignature(s3, BUCKET, key, head.ContentType)) {
+    return NextResponse.json({error:"Le contenu du fichier ne correspond pas à son format déclaré."},{status:415});
   }
   const rows=await sql`
     WITH eligible AS (
