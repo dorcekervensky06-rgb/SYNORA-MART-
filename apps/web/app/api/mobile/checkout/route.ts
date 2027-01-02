@@ -137,20 +137,25 @@ export async function POST(request: Request) {
       WHERE (SELECT count(*) FROM stock_updated) = (SELECT variant_count FROM cart_validation)
         AND (SELECT valid_count FROM cart_validation) > 0
       RETURNING id
+    ), store_totals AS (
+      SELECT cl.store_id, sum(cl.quantity * cl.price_gdes) AS subtotal_gdes,
+             row_number() OVER (ORDER BY cl.store_id) AS delivery_fee_order
+      FROM cart_lines cl
+      GROUP BY cl.store_id
     ), created_orders AS (
       INSERT INTO public.orders
         (order_number, buyer_profile_id, store_id, delivery_address_id, status,
          subtotal_gdes, delivery_fee_gdes, total_gdes)
       SELECT
         'SM-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
-        b.id, cl.store_id, a.id, 'pending'::public.order_status,
-        sum(cl.quantity * cl.price_gdes), z.fee_gdes,
-        sum(cl.quantity * cl.price_gdes) + z.fee_gdes
-      FROM cart_lines cl
+        b.id, st.store_id, a.id, 'pending'::public.order_status,
+        st.subtotal_gdes,
+        CASE WHEN st.delivery_fee_order = 1 THEN z.fee_gdes ELSE 0 END,
+        st.subtotal_gdes + CASE WHEN st.delivery_fee_order = 1 THEN z.fee_gdes ELSE 0 END
+      FROM store_totals st
       CROSS JOIN buyer b
       CROSS JOIN address_created a
       CROSS JOIN selected_zone z
-      GROUP BY b.id, cl.store_id, a.id, z.fee_gdes
       RETURNING id, order_number, store_id, subtotal_gdes, total_gdes
     ), created_items AS (
       INSERT INTO public.order_items
