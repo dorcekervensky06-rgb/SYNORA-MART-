@@ -47,7 +47,9 @@ export async function POST(request:Request,context:{params:Promise<{orderId:stri
    INSERT INTO public.delivery_reports
     (order_id,submitted_by,delivered_at,amount_paid_gdes,notes,evidence_storage_key)
    SELECT order_id,profile_id,now(),${amount.toFixed(2)},${notes||null},${key}
-   FROM seller RETURNING id,order_id,submitted_by
+   FROM seller
+   ON CONFLICT (order_id) DO NOTHING
+   RETURNING id,order_id,submitted_by
   ), audit AS (
    INSERT INTO public.audit_logs(actor_profile_id,action,entity_type,entity_id,metadata)
    SELECT submitted_by,'delivery_report_submitted','order',order_id,
