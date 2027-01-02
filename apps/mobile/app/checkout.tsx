@@ -88,7 +88,7 @@ export default function CheckoutScreen() {
               {[["cash_on_delivery","Paiement à la livraison"],["moncash","MonCash — preuve de transfert requise"],["natcash","NatCash — preuve de transfert requise"]].map(([value,label])=><Pressable key={value} onPress={()=>setPaymentMethod(value)} style={[styles.choice,paymentMethod===value&&styles.selected]}>
                 <Text style={styles.choiceText}>{paymentMethod===value?"● ":"○ "}{label}</Text>
               </Pressable>)}
-              <Text style={styles.note}>Pour un panier contenant plusieurs boutiques, SYNORA Mart crée une commande distincte par boutique. Les frais de la zone sont appliqués à chaque commande.</Text>
+              <Text style={styles.note}>Pour un panier contenant plusieurs boutiques, SYNORA Mart crée une commande distincte par boutique. Les frais de livraison de la zone ne sont facturés qu'une seule fois pour l'ensemble du panier.</Text>
             </View>
             {error?<Text style={styles.error}>{error}</Text>:null}
             <Pressable style={[styles.primary,submitting&&styles.disabled]} disabled={submitting} onPress={submit}><Text style={styles.primaryText}>{submitting?"Enregistrement…":"Confirmer la commande"}</Text></Pressable>
