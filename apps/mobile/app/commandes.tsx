@@ -22,17 +22,20 @@ export default function OrdersScreen(){
    if(picked.canceled||!picked.assets?.[0])return;
    const file=picked.assets[0];
    const contentType=file.mimeType||"";
-   if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(contentType)||typeof file.size==="number"&&file.size>5*1024*1024){
+   if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(contentType)){
     throw new Error("Choisissez un JPG, PNG, WebP ou PDF de 5 Mo maximum.");
    }
-   const signedResponse=await apiRequest(`/orders/${orderId}/payment-proof/presign`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contentType})});
+   const local=await fetch(file.uri);const blob=await local.blob();
+   if(blob.size<1||blob.size>5*1024*1024||(typeof file.size==="number"&&file.size!==blob.size)){
+    throw new Error("Le fichier doit peser au maximum 5 Mo et sa taille doit être vérifiable.");
+   }
+   const fileSize=blob.size;
+   const signedResponse=await apiRequest(`/orders/${orderId}/payment-proof/presign`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contentType,fileSize})});
    const signed=await signedResponse.json();
    if(!signedResponse.ok)throw new Error(signed.error||"Impossible de préparer le téléversement.");
-   const local=await fetch(file.uri);const blob=await local.blob();
-   if(blob.size>5*1024*1024)throw new Error("Le fichier dépasse 5 Mo.");
    const put=await fetch(signed.uploadUrl,{method:"PUT",headers:signed.requiredHeaders,body:blob});
    if(!put.ok)throw new Error("Le téléversement a échoué.");
-   const confirmed=await apiRequest(`/orders/${orderId}/payment-proof/confirm`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:signed.key})});
+   const confirmed=await apiRequest(`/orders/${orderId}/payment-proof/confirm`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:signed.key,fileSize})});
    const result=await confirmed.json();
    if(!confirmed.ok)throw new Error(result.error||"Impossible d'enregistrer la preuve.");
    setUploadMessages(current=>({...current,[orderId]:"Preuve envoyée. Elle attend la vérification de la boutique."}));
