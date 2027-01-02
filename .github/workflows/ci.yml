@@ -9,6 +9,20 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: synora_mart_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d synora_mart_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,3 +41,15 @@ jobs:
           NEON_AUTH_BASE_URL: https://example.neonauth.invalid/synora_mart/auth
           NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-not-for-real-use
         run: npm run build:web
+      - name: Validate all database migrations on clean PostgreSQL
+        env:
+          PGPASSWORD: ci-test-password
+        run: |
+          set -euo pipefail
+          for migration in database/migrations/*.sql; do
+            echo "Applying $migration"
+            psql --host localhost --username postgres --dbname synora_mart_test \
+              --set ON_ERROR_STOP=1 --file "$migration"
+          done
+          psql --host localhost --username postgres --dbname synora_mart_test \
+            --set ON_ERROR_STOP=1 --command "SELECT count(*) AS application_tables FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';"
