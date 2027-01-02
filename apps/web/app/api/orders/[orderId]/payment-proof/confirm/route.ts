@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth/server";
 
 export const runtime = "nodejs";
 const BUCKET = "payment-proofs";
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const allowed = new Set(["image/jpeg","image/png","image/webp","application/pdf"]);
 
 export async function POST(request: Request, context: { params: Promise<{ orderId: string }> }) {
@@ -12,10 +13,12 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
   if (!data?.user || !process.env.DATABASE_URL) return NextResponse.json({error:"Connexion requise."},{status:401});
   const { orderId } = await context.params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) return NextResponse.json({error:"Commande invalide."},{status:400});
-  let body: { key?: string };
+  let body: { key?: string; fileSize?: number };
   try { body=await request.json(); } catch { return NextResponse.json({error:"Requête invalide."},{status:400}); }
   const key=String(body.key??"");
+  const fileSize=body.fileSize;
   if(!key.startsWith(`payments/${orderId}/`)||key.length>1024) return NextResponse.json({error:"Fichier invalide."},{status:400});
+  if(!Number.isSafeInteger(fileSize)||Number(fileSize)<1||Number(fileSize)>MAX_FILE_SIZE) return NextResponse.json({error:"Taille de fichier invalide."},{status:413});
   const sql=neon(process.env.DATABASE_URL);
   const eligible=await sql`
     SELECT pay.id
@@ -35,8 +38,8 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
   let head;
   try{head=await s3.send(new HeadObjectCommand({Bucket:BUCKET,Key:key}));}
   catch{return NextResponse.json({error:"Preuve téléversée introuvable."},{status:400});}
-  if(!head.ContentType||!allowed.has(head.ContentType)||!head.ContentLength||head.ContentLength>5*1024*1024){
-    return NextResponse.json({error:"Fichier invalide ou supérieur à 5 Mo."},{status:413});
+  if(!head.ContentType||!allowed.has(head.ContentType)||head.ContentLength!==fileSize||head.ContentLength>MAX_FILE_SIZE){
+    return NextResponse.json({error:"Fichier invalide ou taille différente de celle annoncée."},{status:413});
   }
   const rows=await sql`
     WITH eligible AS (
