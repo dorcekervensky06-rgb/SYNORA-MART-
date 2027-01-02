@@ -94,3 +94,26 @@ a { color:inherit; text-decoration:none; }
 
 .payment-review { margin-top:16px; padding:14px; background:var(--surface); border-radius:12px; }
 .payment-review .admin-actions { margin-bottom:0; }
+
+.feature-top,.feature-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.feature-workspace { margin-top:24px; }
+.feature-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0; }
+.feature-tab { border:1px solid var(--line); border-radius:999px; background:white; color:var(--ink); padding:9px 13px; cursor:pointer; font-weight:700; }
+.feature-tab.active { background:#e0f2fe; border-color:var(--blue); color:#075985; }
+.feature-panel { min-width:0; }
+.feature-heading h1 { font-size:clamp(1.8rem,4vw,2.5rem); margin:6px 0 16px; }
+.feature-form { display:grid; gap:12px; padding:16px; margin:16px 0; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.feature-form input,.feature-form textarea,.feature-form select,.feature-chat textarea { width:100%; border:1px solid var(--line); border-radius:9px; padding:12px; font:inherit; color:var(--ink); background:white; }
+.feature-form textarea,.feature-chat textarea { min-height:90px; resize:vertical; }
+.feature-form label { display:grid; gap:6px; font-weight:700; font-size:14px; }
+.feature-list { display:grid; gap:12px; }
+.feature-list .account-details { margin:0; padding:14px; border:1px solid var(--line); border-radius:12px; }
+.feature-list .account-details h2,.feature-list .account-details h3 { margin:0 0 8px; }
+.feature-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.feature-actions .secondary-button { width:auto; }
+.feature-conversation { display:block; width:100%; text-align:left; cursor:pointer; background:#fff; font:inherit; }
+.feature-chat { margin-top:18px; padding:16px; border:1px solid var(--line); border-radius:12px; }
+.feature-chat p { padding:10px; background:var(--surface); border-radius:8px; white-space:pre-wrap; }
+.feature-chat .primary-button { margin-top:10px; }
+.feature-form small { color:var(--muted); }
+@media(max-width:620px) { .feature-top,.feature-heading { align-items:flex-start; flex-direction:column; } .feature-tabs { flex-wrap:nowrap; overflow-x:auto; padding-bottom:8px; } .feature-tab { flex:0 0 auto; } }

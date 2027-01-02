@@ -48,20 +48,27 @@ export async function placeOrder(formData: FormData) {
         (SELECT count(*) FROM public.cart_items ci JOIN buyer_cart bc ON bc.id = ci.cart_id) AS cart_count,
         (SELECT count(*) FROM cart_lines) AS valid_count,
         (SELECT count(*) FROM stock_demand) AS variant_count
+    ), locked_variants AS MATERIALIZED (
+      SELECT pv.id, pv.stock_quantity, d.quantity
+      FROM public.product_variants pv
+      JOIN stock_demand d ON d.variant_id = pv.id
+      ORDER BY pv.id
+      FOR UPDATE OF pv
+    ), stock_ready AS (
+      SELECT
+        count(*) = (SELECT variant_count FROM cart_validation)
+        AND COALESCE(bool_and(stock_quantity >= quantity), false) AS ok
+      FROM locked_variants
     ), stock_updated AS (
       UPDATE public.product_variants pv
-      SET stock_quantity = pv.stock_quantity - d.quantity
-      FROM stock_demand d
-      WHERE pv.id = d.variant_id
+      SET stock_quantity = lv.stock_quantity - lv.quantity
+      FROM locked_variants lv CROSS JOIN stock_ready sr
+      WHERE pv.id = lv.id
+        AND sr.ok
         AND (SELECT cart_count FROM cart_validation) > 0
         AND (SELECT cart_count FROM cart_validation) = (SELECT valid_count FROM cart_validation)
         AND EXISTS (SELECT 1 FROM selected_zone)
         AND EXISTS (SELECT 1 FROM commission)
-        AND NOT EXISTS (
-          SELECT 1 FROM stock_demand d2
-          JOIN public.product_variants pv2 ON pv2.id = d2.variant_id
-          WHERE pv2.stock_quantity < d2.quantity
-        )
       RETURNING pv.id
     ), address_created AS (
       INSERT INTO public.delivery_addresses
@@ -71,20 +78,25 @@ export async function placeOrder(formData: FormData) {
       WHERE (SELECT count(*) FROM stock_updated) = (SELECT variant_count FROM cart_validation)
         AND (SELECT valid_count FROM cart_validation) > 0
       RETURNING id
+    ), store_totals AS (
+      SELECT cl.store_id, sum(cl.quantity * cl.price_gdes) AS subtotal_gdes,
+             row_number() OVER (ORDER BY cl.store_id) AS delivery_fee_order
+      FROM cart_lines cl
+      GROUP BY cl.store_id
     ), created_orders AS (
       INSERT INTO public.orders
         (order_number, buyer_profile_id, store_id, delivery_address_id, status,
          subtotal_gdes, delivery_fee_gdes, total_gdes)
       SELECT
         'SM-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
-        b.id, cl.store_id, a.id, 'pending'::public.order_status,
-        sum(cl.quantity * cl.price_gdes), z.fee_gdes,
-        sum(cl.quantity * cl.price_gdes) + z.fee_gdes
-      FROM cart_lines cl
+        b.id, st.store_id, a.id, 'pending'::public.order_status,
+        st.subtotal_gdes,
+        CASE WHEN st.delivery_fee_order = 1 THEN z.fee_gdes ELSE 0 END,
+        st.subtotal_gdes + CASE WHEN st.delivery_fee_order = 1 THEN z.fee_gdes ELSE 0 END
+      FROM store_totals st
       CROSS JOIN buyer b
       CROSS JOIN address_created a
       CROSS JOIN selected_zone z
-      GROUP BY b.id, cl.store_id, a.id, z.fee_gdes
       RETURNING id, order_number, store_id, subtotal_gdes, total_gdes
     ), created_items AS (
       INSERT INTO public.order_items

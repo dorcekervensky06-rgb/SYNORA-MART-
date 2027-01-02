@@ -1,9 +1,12 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
+
+const INVITATION_FLASH_COOKIE = "synora_mart_invitation_flash";
 
 async function requireAdministrator() {
   const { data } = await auth.getSession();
@@ -51,7 +54,17 @@ export async function createSellerInvitation(formData: FormData) {
     VALUES (${profileId}, 'seller_invitation_created', 'seller_invitation', ${rows[0].id},
       jsonb_build_object('email', ${email}, 'store_name', ${storeName}, 'expires_in_days', 7))
   `;
-  redirect(`/admin/seller-invitations?created=${encodeURIComponent(token)}`);
+
+  // Keep the bearer token out of the browser URL and history.
+  const cookieStore = await cookies();
+  cookieStore.set(INVITATION_FLASH_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/admin/seller-invitations",
+    maxAge: 300,
+  });
+  redirect("/admin/seller-invitations?created=1");
 }
 
 export async function revokeSellerInvitation(formData: FormData) {

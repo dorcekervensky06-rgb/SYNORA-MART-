@@ -59,6 +59,7 @@ export default async function AdminSettingsPage({ searchParams }: Props) {
           </div>)}
         </article>
         <p><Link href="/admin/produits">Modération des produits</Link></p>
+        <p><Link href="/admin/ai-knowledge">Administration de SYNORA Mart AI — base de connaissances</Link></p>
         <p className="muted"><Link href="/account">Retour au compte</Link></p>
       </section>
     </main>

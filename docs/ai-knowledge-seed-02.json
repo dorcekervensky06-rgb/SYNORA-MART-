@@ -1,0 +1,470 @@
+{
+  "sourceLabel": "Corpus complémentaire SYNORA Mart — règles vérifiées dans le dépôt, 1er janvier 2027",
+  "entries": [
+    {
+      "category": "catalogue",
+      "language": "fr",
+      "title": "Visibilité des produits dans le catalogue",
+      "content": "Le catalogue public affiche uniquement les produits au statut publié appartenant à des boutiques approuvées.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "catalogue",
+        "produits",
+        "publiés",
+        "boutique",
+        "approuvée"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "ht",
+      "title": "Ki pwodwi ki parèt nan katalòg la",
+      "content": "Katalòg piblik la montre sèlman pwodwi ki pibliye epi ki soti nan boutik administrasyon an apwouve.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "katalòg",
+        "pwodwi",
+        "pibliye",
+        "boutik",
+        "apwouve"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "en",
+      "title": "Which products appear in the catalog",
+      "content": "The public catalog displays only published products belonging to approved stores.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "catalog",
+        "published",
+        "products",
+        "approved",
+        "store"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "es",
+      "title": "Qué productos aparecen en el catálogo",
+      "content": "El catálogo público muestra únicamente productos publicados que pertenecen a tiendas aprobadas.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "catálogo",
+        "productos",
+        "publicados",
+        "tiendas",
+        "aprobadas"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "fr",
+      "title": "Recherche dans le catalogue",
+      "content": "La recherche du catalogue accepte un terme de recherche sur le titre ou la description du produit. Le terme est limité à 80 caractères.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "recherche",
+        "catalogue",
+        "titre",
+        "description"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "ht",
+      "title": "Chèche nan katalòg la",
+      "content": "Nan katalòg la, ou ka chèche yon pwodwi selon tit li oswa deskripsyon li. Tèm rechèch la limite a 80 karaktè.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "chèche",
+        "katalòg",
+        "tit",
+        "deskripsyon"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "en",
+      "title": "Searching the catalog",
+      "content": "Catalog search matches a search term against a product title or description. The search term is limited to 80 characters.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "catalog",
+        "search",
+        "title",
+        "description"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "es",
+      "title": "Buscar en el catálogo",
+      "content": "La búsqueda del catálogo compara el término con el título o la descripción del producto. El término está limitado a 80 caracteres.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "búsqueda",
+        "catálogo",
+        "título",
+        "descripción"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "fr",
+      "title": "Filtrer le catalogue par catégorie",
+      "content": "Le catalogue peut être filtré à l’aide du slug de la catégorie du produit.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "filtre",
+        "catalogue",
+        "catégorie",
+        "slug"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "ht",
+      "title": "Filtre katalòg la pa kategori",
+      "content": "Ou ka filtre katalòg la avèk idantifyan slug kategori pwodwi a.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "filtre",
+        "katalòg",
+        "kategori"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "en",
+      "title": "Filtering the catalog by category",
+      "content": "The catalog can be filtered using the product category slug.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "catalog",
+        "category",
+        "filter",
+        "slug"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "catalogue",
+      "language": "es",
+      "title": "Filtrar el catálogo por categoría",
+      "content": "El catálogo se puede filtrar mediante el identificador slug de la categoría del producto.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/catalog/route.ts",
+      "keywords": [
+        "catálogo",
+        "filtro",
+        "categoría"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "fr",
+      "title": "Types de campagne Boost",
+      "content": "La création d’une campagne accepte les types boost et sponsored_listing. Toute autre valeur de type est rejetée par cette route.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "campagne",
+        "boost",
+        "sponsored_listing"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "ht",
+      "title": "Kalite kanpay Boost",
+      "content": "Lè w ap kreye yon kanpay, aplikasyon an aksepte kalite boost ak sponsored_listing. Lòt kalite yo pa aksepte nan sèvis sa a.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "kanpay",
+        "kalite"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "en",
+      "title": "Boost campaign types",
+      "content": "Campaign creation accepts the boost and sponsored_listing types. Other campaign type values are rejected by this route.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "campaign",
+        "types"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "es",
+      "title": "Tipos de campañas Boost",
+      "content": "La creación de campañas acepta los tipos boost y sponsored_listing. Esta ruta rechaza otros valores.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "tipos",
+        "de",
+        "campaña"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "fr",
+      "title": "Durée maximale d’une campagne",
+      "content": "La durée d’une campagne créée par cette route doit être positive et ne peut pas dépasser 90 jours.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "durée",
+        "campagne",
+        "90",
+        "jours"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "ht",
+      "title": "Dire maksimòm yon kanpay",
+      "content": "Dire yon kanpay dwe pozitif epi li pa ka depase 90 jou.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "dire",
+        "kanpay",
+        "90",
+        "jou"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "en",
+      "title": "Maximum campaign duration",
+      "content": "A campaign created through this route must have a positive duration and cannot exceed 90 days.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "campaign",
+        "duration",
+        "90",
+        "days"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "boost",
+      "language": "es",
+      "title": "Duración máxima de una campaña",
+      "content": "Una campaña creada mediante esta ruta debe tener una duración positiva y no puede superar los 90 días.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/boost/route.ts",
+      "keywords": [
+        "Boost",
+        "duración",
+        "campaña",
+        "90",
+        "días"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "fr",
+      "title": "Réactions dans la communauté",
+      "content": "Les réactions prises en charge sont like, useful et support. Une réaction existante d’un membre sur une publication est mise à jour lorsqu’il choisit une autre réaction.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "communauté",
+        "réaction",
+        "like",
+        "useful",
+        "support"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "ht",
+      "title": "Reyaksyon nan kominote a",
+      "content": "Reyaksyon aplikasyon an rekonèt yo se like, useful ak support. Si yon manm chanje reyaksyon li sou yon piblikasyon, reyaksyon an mete ajou.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "kominote",
+        "reyaksyon",
+        "like",
+        "useful",
+        "support"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "en",
+      "title": "Community reactions",
+      "content": "Supported reactions are like, useful, and support. If a member changes their reaction to a post, the existing reaction is updated.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "community",
+        "reactions",
+        "like",
+        "useful",
+        "support"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "es",
+      "title": "Reacciones en la comunidad",
+      "content": "Las reacciones admitidas son like, useful y support. Si un miembro cambia su reacción a una publicación, la reacción existente se actualiza.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "comunidad",
+        "reacciones",
+        "like",
+        "useful",
+        "support"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "fr",
+      "title": "Limites d’activité dans la communauté",
+      "content": "La route limite un membre à cinq publications sur dix minutes, dix commentaires par minute et cinq signalements par heure.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "communauté",
+        "limite",
+        "publications",
+        "commentaires",
+        "signalements"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "ht",
+      "title": "Limit aktivite nan kominote a",
+      "content": "Sèvis kominote a limite yon manm a senk piblikasyon nan dis minit, dis kòmantè pa minit ak senk plent pa èdtan.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "kominote",
+        "limit",
+        "piblikasyon",
+        "kòmantè",
+        "plent"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "en",
+      "title": "Community activity limits",
+      "content": "The community API limits a member to five posts per ten minutes, ten comments per minute, and five reports per hour.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "community",
+        "rate",
+        "limits",
+        "posts",
+        "comments",
+        "reports"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "communaute",
+      "language": "es",
+      "title": "Límites de actividad en la comunidad",
+      "content": "La API de la comunidad limita a un miembro a cinco publicaciones cada diez minutos, diez comentarios por minuto y cinco denuncias por hora.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/community/route.ts",
+      "keywords": [
+        "comunidad",
+        "límites",
+        "publicaciones",
+        "comentarios",
+        "denuncias"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "fr",
+      "title": "Longueur maximale d’un message IA",
+      "content": "Un message envoyé à l’assistant SYNORA Mart doit contenir au maximum 6 000 caractères. Les messages vides ou plus longs sont refusés.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "assistant",
+        "IA",
+        "message",
+        "6000",
+        "caractères"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "ht",
+      "title": "Longè maksimòm mesaj asistan IA",
+      "content": "Yon mesaj pou asistan SYNORA Mart la pa dwe depase 6 000 karaktè. Sistèm nan refize mesaj ki vid oswa ki pi long.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "asistan",
+        "IA",
+        "mesaj",
+        "6000",
+        "karaktè"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "en",
+      "title": "Maximum AI message length",
+      "content": "A message sent to the SYNORA Mart assistant can contain up to 6,000 characters. Empty or longer messages are rejected.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "AI",
+        "assistant",
+        "message",
+        "6000",
+        "characters"
+      ],
+      "status": "draft"
+    },
+    {
+      "category": "assistant",
+      "language": "es",
+      "title": "Longitud máxima de un mensaje de IA",
+      "content": "Un mensaje enviado al asistente de SYNORA Mart puede contener hasta 6.000 caracteres. Se rechazan los mensajes vacíos o más largos.",
+      "sourceLabel": "Code source vérifié : apps/web/app/api/ai/route.ts",
+      "keywords": [
+        "asistente",
+        "IA",
+        "mensaje",
+        "6000",
+        "caracteres"
+      ],
+      "status": "draft"
+    }
+  ]
+}

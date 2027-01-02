@@ -57,7 +57,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
               <label className="payment-option"><input type="radio" name="paymentMethod" value="cash_on_delivery" defaultChecked /> Paiement à la livraison</label>
               <label className="payment-option"><input type="radio" name="paymentMethod" value="moncash" /> MonCash — preuve de transfert requise</label>
               <label className="payment-option"><input type="radio" name="paymentMethod" value="natcash" /> NatCash — preuve de transfert requise</label>
-              <p className="muted">Si plusieurs boutiques sont concernées, le système crée une commande par boutique et applique les frais de livraison de la zone à chaque commande.</p>
+              <p className="muted">Si plusieurs boutiques sont concernées, une commande distincte est créée par boutique. Les frais de livraison de la zone ne sont facturés qu'une seule fois pour l'ensemble du panier.</p>
               <button className="primary-button">Confirmer la commande</button>
             </form>
           </>}

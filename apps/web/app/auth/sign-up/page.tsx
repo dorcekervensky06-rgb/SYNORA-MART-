@@ -17,7 +17,7 @@ export default function SignUpPage() {
           <label>Nom complet<input name="name" autoComplete="name" minLength={2} required /></label>
           <label>Adresse e-mail<input name="email" type="email" autoComplete="email" required /></label>
           <label>Téléphone (facultatif)<input name="phone" type="tel" autoComplete="tel" /></label>
-          <label>Ville (facultatif)<input name="city" autoComplete="address-level2" /></label>
+          <label>Zone / commune de résidence<input name="city" autoComplete="address-level2" minLength={2} maxLength={120} placeholder="Ex. Delmas 33, Croix-des-Bouquets" required /></label>
           <label>Mot de passe<input name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
           {state?.error && <p className="form-error" role="alert">{state.error}</p>}
           <button className="primary-button" disabled={pending}>{pending ? "Création en cours…" : "Créer mon compte"}</button>

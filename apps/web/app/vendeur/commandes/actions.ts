@@ -78,6 +78,7 @@ export async function submitDeliveryReport(formData: FormData) {
     FROM public.orders o
     WHERE o.id = ${orderId} AND o.store_id = ${storeId}
       AND o.status = 'shipped'::public.order_status
+      AND ${amount} <= o.total_gdes
       AND NOT EXISTS (SELECT 1 FROM public.delivery_reports dr WHERE dr.order_id = o.id)
     RETURNING id
   `;

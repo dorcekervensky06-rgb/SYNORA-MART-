@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth/server";
-import { acceptSellerInvitation } from "./actions";
+import { InvitationAcceptanceForm } from "./invitation-acceptance-form";
 
-type Props = { searchParams: Promise<{ token?: string; error?: string; accepted?: string }> };
+type Props = { searchParams: Promise<{ error?: string; accepted?: string }> };
 
 export default async function AcceptSellerInvitationPage({ searchParams }: Props) {
   const params = await searchParams;
@@ -24,10 +24,7 @@ export default async function AcceptSellerInvitationPage({ searchParams }: Props
           <p>Connectez-vous avec l'adresse e-mail qui a reçu l'invitation. Après acceptation, la boutique sera soumise à validation.</p>
           {!data?.user ? <p><Link href="/auth/sign-in">Se connecter</Link></p> : <p>Compte connecté : {data.user.email}</p>}
           {errorText ? <p role="alert" className="form-error">{errorText}</p> : null}
-          {params.token && data?.user ? <form action={acceptSellerInvitation}>
-            <input type="hidden" name="token" value={params.token} />
-            <button className="primary-button">Accepter l'invitation</button>
-          </form> : null}
+          {data?.user ? <InvitationAcceptanceForm /> : null}
         </>}
       </section>
     </main>

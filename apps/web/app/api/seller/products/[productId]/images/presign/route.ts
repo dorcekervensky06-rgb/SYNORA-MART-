@@ -21,7 +21,7 @@ export async function POST(request: Request, context: { params: Promise<{ produc
     return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
   }
   const { productId } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(productId)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(productId)) {
     return NextResponse.json({ error: "Produit invalide." }, { status: 400 });
   }
   let body: { contentType?: string; fileName?: string };

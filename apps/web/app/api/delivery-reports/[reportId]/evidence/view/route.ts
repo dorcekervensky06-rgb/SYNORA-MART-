@@ -9,7 +9,7 @@ export async function GET(_request:Request,context:{params:Promise<{reportId:str
  const {data}=await auth.getSession();
  if(!data?.user||!process.env.DATABASE_URL)return NextResponse.json({error:"Connexion requise."},{status:401});
  const {reportId}=await context.params;
- if(!/^[0-9a-f-]{36}$/i.test(reportId))return NextResponse.json({error:"Rapport invalide."},{status:400});
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reportId))return NextResponse.json({error:"Rapport invalide."},{status:400});
  const sql=neon(process.env.DATABASE_URL);
  const rows=await sql`
   SELECT dr.evidence_storage_key

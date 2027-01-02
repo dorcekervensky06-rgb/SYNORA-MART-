@@ -12,7 +12,7 @@ export async function POST(request:Request,context:{params:Promise<{orderId:stri
  const {data}=await auth.getSession();
  if(!data?.user||!process.env.DATABASE_URL)return NextResponse.json({error:"Connexion requise."},{status:401});
  const {orderId}=await context.params;
- if(!/^[0-9a-f-]{36}$/i.test(orderId))return NextResponse.json({error:"Commande invalide."},{status:400});
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId))return NextResponse.json({error:"Commande invalide."},{status:400});
  let body:{contentType?:string};try{body=await request.json();}catch{return NextResponse.json({error:"Requête invalide."},{status:400});}
  const contentType=String(body.contentType??"");
  if(!types[contentType])return NextResponse.json({error:"Formats acceptés : JPG, PNG, WebP ou PDF."},{status:415});

@@ -13,7 +13,7 @@ export default function HomePage() {
     <main>
       <header className="home-header">
         <Link className="home-brand" href="/">SYNORA Mart</Link>
-        <nav className="home-nav"><Link href="/boutique">Boutique</Link><Link href="/panier">Mon panier</Link><Suspense fallback={<span>Chargement…</span>}><AccountLinks /></Suspense></nav>
+        <nav className="home-nav"><Link href="/boutique">Boutique</Link><Link href="/panier">Mon panier</Link><Link href="/espace-services">Services</Link><Suspense fallback={<span>Chargement…</span>}><AccountLinks /></Suspense></nav>
       </header>
       <section className="home-hero">
         <p className="eyebrow">ACHETER · VENDRE · GRANDIR</p>

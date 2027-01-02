@@ -62,6 +62,7 @@ export async function signUpWithEmail(_state: ActionState, formData: FormData): 
 
   if (name.length < 2) return { error: "Saisissez votre nom complet." };
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Adresse e-mail invalide." };
+  if (city.length < 2 || city.length > 120) return { error: "Indiquez une zone ou une commune valide (2 à 120 caractères)." };
   if (password.length < 8) return { error: "Le mot de passe doit contenir au moins 8 caractères." };
   if (!process.env.DATABASE_URL) return { error: "Le service de création de profil n'est pas encore configuré." };
 

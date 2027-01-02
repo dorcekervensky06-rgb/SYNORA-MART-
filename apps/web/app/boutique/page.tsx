@@ -12,7 +12,7 @@ export default async function MarketplacePage({ searchParams }: Props) {
   const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
   const categories = sql ? await sql`SELECT slug, name_fr FROM public.categories WHERE active = true ORDER BY sort_order, name_fr` : [];
   const products = sql ? await sql`
-    SELECT pr.id, pr.title, pr.price_gdes, s.name AS store_name, s.city,
+    SELECT pr.id, pr.title, pr.price_gdes, s.seller_code, s.city,
            c.name_fr AS category_name,
            (SELECT pi.storage_key FROM public.product_images pi WHERE pi.product_id = pr.id ORDER BY pi.sort_order LIMIT 1) AS image_key
     FROM public.products pr
@@ -52,7 +52,7 @@ export default async function MarketplacePage({ searchParams }: Props) {
                 <span className="product-category">{String(item.category_name ?? "Autres produits")}</span>
                 <h2>{String(item.title)}</h2>
                 <strong>{Number(item.price_gdes).toLocaleString("fr-FR")} GDS</strong>
-                <p>{String(item.store_name)} · {String(item.city)}</p>
+                <p>Vendeur : {String(item.seller_code)} · {String(item.city)}</p>
               </div>
             </Link>
           ))}

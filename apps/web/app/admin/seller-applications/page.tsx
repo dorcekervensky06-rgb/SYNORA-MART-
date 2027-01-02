@@ -22,7 +22,7 @@ export default async function SellerApplicationsPage() {
   if (!admins[0]) redirect("/account");
 
   const applications = await sql`
-    SELECT s.id, s.name, s.city, s.product_type, s.description, s.created_at,
+    SELECT s.id, s.seller_code, s.name, s.city, s.product_type, s.description, s.created_at,
            p.full_name, p.email
     FROM public.stores s
     JOIN public.profiles p ON p.id = s.owner_profile_id
@@ -37,6 +37,7 @@ export default async function SellerApplicationsPage() {
         <Link className="brand" href="/">SYNORA Mart</Link>
         <p className="eyebrow">ADMINISTRATION</p>
         <h1>Demandes de vendeurs</h1>
+        <p><Link href="/admin/seller-applications/identity">Vérifier les nouvelles demandes et pièces d’identité</Link></p>
         <p className="muted">Examinez chaque boutique avant d'accorder les droits vendeur.</p>
         <p><Link href="/admin/seller-invitations">Gérer les invitations de commerçants</Link></p>
         {applications.length === 0 ? <p className="muted">Aucune demande en attente.</p> : applications.map((item) => (
@@ -47,15 +48,11 @@ export default async function SellerApplicationsPage() {
             <p><strong>Produits :</strong> {String(item.product_type)}</p>
             {item.description ? <p>{String(item.description)}</p> : null}
             <div className="admin-actions">
-              <form action={reviewSellerApplication}>
-                <input type="hidden" name="storeId" value={String(item.id)} />
-                <input type="hidden" name="decision" value="approve" />
-                <button className="primary-button">Approuver</button>
-              </form>
+              <p className="muted">Validation suspendue : le vendeur doit d'abord déposer ses informations légales et sa pièce d'identité.</p>
               <form action={reviewSellerApplication}>
                 <input type="hidden" name="storeId" value={String(item.id)} />
                 <input type="hidden" name="decision" value="reject" />
-                <button className="secondary-button">Refuser</button>
+                <button className="secondary-button">Refuser la demande</button>
               </form>
             </div>
           </article>
