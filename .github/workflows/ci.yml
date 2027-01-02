@@ -53,3 +53,58 @@ jobs:
           done
           psql --host localhost --username postgres --dbname synora_mart_test \
             --set ON_ERROR_STOP=1 --command "SELECT count(*) AS application_tables FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';"
+          psql --host localhost --username postgres --dbname synora_mart_test \
+            --set ON_ERROR_STOP=1 <<'SQL'
+          DO $
+          DECLARE
+            missing_tables text;
+            unprotected_tables text;
+          BEGIN
+            SELECT string_agg(required.table_name, ', ')
+            INTO missing_tables
+            FROM (VALUES
+              ('profiles'), ('stores'), ('seller_applications'), ('carts'),
+              ('cart_items'), ('orders'), ('order_items'), ('payments'),
+              ('payment_proofs'), ('commission_ledger'), ('delivery_reports'),
+              ('ai_conversations'), ('ai_messages'), ('community_reports')
+            ) AS required(table_name)
+            WHERE NOT EXISTS (
+              SELECT 1 FROM information_schema.tables t
+              WHERE t.table_schema = 'public'
+                AND t.table_type = 'BASE TABLE'
+                AND t.table_name = required.table_name
+            );
+
+            IF missing_tables IS NOT NULL THEN
+              RAISE EXCEPTION 'Missing required application tables: %', missing_tables;
+            END IF;
+
+            SELECT string_agg(c.relname, ', ')
+            INTO unprotected_tables
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'public'
+              AND c.relkind = 'r'
+              AND c.relrowsecurity = false;
+
+            IF unprotected_tables IS NOT NULL THEN
+              RAISE EXCEPTION 'Row-level security is disabled on public tables: %', unprotected_tables;
+            END IF;
+
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_trigger
+              WHERE tgname = 'seller_applications_assign_code'
+                AND NOT tgisinternal
+            ) THEN
+              RAISE EXCEPTION 'Seller application code trigger is missing';
+            END IF;
+
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_constraint
+              WHERE conname = 'commission_ledger_reversed_amount_check'
+                AND conrelid = 'public.commission_ledger'::regclass
+            ) THEN
+              RAISE EXCEPTION 'Commission reversal constraint is missing';
+            END IF;
+          END $;
+          SQL
