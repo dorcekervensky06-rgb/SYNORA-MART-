@@ -55,7 +55,7 @@ jobs:
             --set ON_ERROR_STOP=1 --command "SELECT count(*) AS application_tables FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE';"
           psql --host localhost --username postgres --dbname synora_mart_test \
             --set ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $check$
           DECLARE
             missing_tables text;
             unprotected_tables text;
@@ -106,5 +106,5 @@ jobs:
             ) THEN
               RAISE EXCEPTION 'Commission reversal constraint is missing';
             END IF;
-          END $;
+          END $check$;
           SQL
