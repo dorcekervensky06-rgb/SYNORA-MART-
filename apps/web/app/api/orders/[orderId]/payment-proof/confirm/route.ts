@@ -38,7 +38,7 @@ export async function POST(request: Request, context: { params: Promise<{ orderI
   let head;
   try{head=await s3.send(new HeadObjectCommand({Bucket:BUCKET,Key:key}));}
   catch{return NextResponse.json({error:"Preuve téléversée introuvable."},{status:400});}
-  if(!head.ContentType||!allowed.has(head.ContentType)||head.ContentLength!==fileSize||head.ContentLength>MAX_FILE_SIZE){
+  if(!head.ContentType||!allowed.has(head.ContentType)||head.ContentLength==null||head.ContentLength!==fileSize||head.ContentLength>MAX_FILE_SIZE){
     return NextResponse.json({error:"Fichier invalide ou taille différente de celle annoncée."},{status:413});
   }
   const rows=await sql`
