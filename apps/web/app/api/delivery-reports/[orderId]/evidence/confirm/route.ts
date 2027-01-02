@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { HeadObjectCommand,S3Client } from "@aws-sdk/client-s3";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
+import { hasExpectedFileSignature } from "@/lib/storage/file-signature";
 
 export const runtime="nodejs";
 const allowed=new Set(["image/jpeg","image/png","image/webp","application/pdf"]);
@@ -24,6 +25,9 @@ export async function POST(request:Request,context:{params:Promise<{orderId:stri
  catch{return NextResponse.json({error:"Fichier de preuve introuvable."},{status:400});}
  if(!head.ContentType||!allowed.has(head.ContentType)||!head.ContentLength||head.ContentLength>5*1024*1024){
   return NextResponse.json({error:"Fichier invalide ou supérieur à 5 Mo."},{status:413});
+ }
+ if(!await hasExpectedFileSignature(s3,"delivery-evidence",key,head.ContentType)){
+  return NextResponse.json({error:"Le contenu du fichier ne correspond pas à son format déclaré."},{status:415});
  }
  const sql=neon(process.env.DATABASE_URL);
  const rows=await sql`
