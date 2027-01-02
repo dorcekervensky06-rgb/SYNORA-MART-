@@ -24,6 +24,7 @@ export default function CheckoutScreen() {
   const [instructions,setInstructions]=useState("");
   const [paymentMethod,setPaymentMethod]=useState("cash_on_delivery");
   const [created,setCreated]=useState<CreatedOrder[]|null>(null);
+  const selectedZone = data?.zones.find(zone=>zone.id===zoneId);
 
   useEffect(()=>{
     let active=true;
@@ -70,6 +71,8 @@ export default function CheckoutScreen() {
             <Text style={styles.sectionTitle}>Résumé du panier</Text>
             {data.items.map(item=><View key={item.id} style={styles.itemRow}><Text style={styles.itemName}>{item.title} × {item.quantity}</Text><Text style={styles.itemPrice}>{(Number(item.price_gdes)*item.quantity).toLocaleString("fr-FR")} GDS</Text></View>)}
             <View style={styles.totalRow}><Text style={styles.totalLabel}>Sous-total</Text><Text style={styles.totalValue}>{Number(data.subtotal_gdes).toLocaleString("fr-FR")} GDS</Text></View>
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>Frais de livraison</Text><Text style={styles.totalValue}>{selectedZone?Number(selectedZone.fee_gdes).toLocaleString("fr-FR")+" GDS":"À calculer"}</Text></View>
+            <View style={styles.totalRow}><Text style={styles.totalLabel}>Total estimé</Text><Text style={styles.totalValue}>{(Number(data.subtotal_gdes)+(selectedZone?Number(selectedZone.fee_gdes):0)).toLocaleString("fr-FR")} GDS</Text></View>
           </View>
           {!data.commission_configured||data.zones.length===0?<Text style={styles.error}>Le paiement est temporairement désactivé : l'administration doit configurer le taux de commission et au moins une zone de livraison.</Text>:<>
             <View style={styles.panel}>
